@@ -26,7 +26,7 @@ These apply to everything that touches a commit or a push, also when the user as
 6. Never create a branch (local or on GitHub) unless the user asks for that branch.
 7. The only author and committer is the person in the user's own `git config`. Never add `Co-Authored-By` or any other trailer naming someone else, never pass `--author` or change `user.name` / `user.email`, and nothing that would add Claude or another account to the repository's contributors.
 8. Before a commit, check `git branch --show-current` is `dev`. Before a push, check `git log origin/dev..HEAD --format='%an <%ae> | %cn <%ce> | %(trailers)'` shows only the user; if not, stop and say so.
-9. The release workflow's bot makes its own `release-please--*` branch and commits after a push to `main`. Tell the user when one appears; do not merge or delete it without being asked.
+9. Releases are made by a version tag (`.github/workflows/release.yml`); no bot commits or branches. The user raises the version, tags `main` and pushes the tag.
 
 ## Commit messages
 
@@ -167,5 +167,9 @@ Not tested in a browser.
 | 108 | Testing group 107: unit tests for `src/utils/repository` (round trip with ids, secrets, three-way compare, applying chosen changes, third-party files without ids) and the git service against a local HTTP git server; a real Gitea and GitHub repository: connect (empty and filled), pull, conflicts, commit, push rejected then pulled, branches, merge, roles (viewer, editor), two workspaces BE and FE, narrow top bar with the new button, the secret lock in the three variable tables, the desktop app | Not started |
 | 109 | Connection in one place (user request): the top bar's database and repository buttons are one (`Local database · main`), opening a Connection dialog with Database and Repository (optional) tabs; the owner switches git sharing on and off there (off asks, then disconnects). Typecheck, lint, unit tests, web build | Done, no browser run |
 | 110 | Testing group 109: the button with and without a repository at wide and narrow widths, both tabs, switching database, the switch (on, connect, off with Cancel and Disconnect), a member who is not the owner, Escape | Not started |
+| 111 | Windows release fix (the v0.3.0 release carried only the Mac .dmg): electron-builder 27 refused to write `app-update.yml` without a signing certificate, which failed the whole Windows job, portable included; `win.verifyUpdateCodeSignature: false` opts out (updates then rest on HTTPS and the checksum in `latest.yml`). `desktop:win` on this Mac built the installer, the portable `.exe` and `latest.yml` | Done, not run on Windows |
+| 112 | Testing group 111: the release workflow uploads both `.exe` files, `.blockmap` and `latest.yml`; on a Windows PC the installer updates from one release to the next and the portable app starts without an update check | Not started |
+| 113 | Releases by version tag (user request: no extra branch, no bot contributor): release-please removed; pushing `v1.2.3` checks it against `package.json`, creates the Release with generated notes and uploads the Mac and Windows files. `CHANGELOG.md` is no longer written automatically | Done, not run on GitHub |
+| 114 | Testing group 113: a real tag releases with all five files; a tag that differs from `package.json` is refused | Not started |
 
 Testing notes: stop only test processes you started, by their recorded PID. `pkill -f "server/index.ts"` also matches the user's own `npm run dev`.
