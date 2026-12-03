@@ -66,6 +66,7 @@ export function VariablesPanel(props: VariablesPanelProps) {
                                         description={false}
                                         variables={panel.variables}
                                         addLabel="Add variable"
+                                        secrets
                                         onChange={panel.changeEnvironment}
                                     />
                                 </>
@@ -90,6 +91,7 @@ export function VariablesPanel(props: VariablesPanelProps) {
                                         description={false}
                                         variables={panel.variables}
                                         onChange={panel.changeCollection}
+                                        secrets
                                     />
                                 </>
                             ) : (

@@ -53,6 +53,11 @@ export function fromBulkText(text: string, previous: KeyValue[]): KeyValue[] {
                 row.description = same.description
             }
 
+            // Keeps a variable marked secret when its line is edited as text.
+            if (same?.key === key && same.type !== undefined) {
+                row.type = same.type
+            }
+
             return row
         })
 }

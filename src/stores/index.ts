@@ -14,6 +14,8 @@ export * from './ui/ui'
 
 // workspace
 export * from './workspace/drafts'
+export * from './workspace/repository'
+export type { SameName, SameNameAnswer } from './workspace/repositoryApply'
 export * from './workspace/sync'
 export * from './workspace/versions'
 export * from './workspace/workspace'

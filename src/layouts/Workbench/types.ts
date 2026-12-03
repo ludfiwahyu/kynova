@@ -137,3 +137,5 @@ export interface WorkbenchProps {
 export interface TopBarMoreMenuProps {
     onInvite: () => void
 }
+
+export type ConnectionTab = 'database' | 'repository'

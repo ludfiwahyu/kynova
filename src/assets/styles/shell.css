@@ -262,7 +262,7 @@
 
 /* The database in use; the button opens its settings. */
 .db-status {
-    max-width: 200px;
+    max-width: 260px;
 }
 
 .db-status > svg {

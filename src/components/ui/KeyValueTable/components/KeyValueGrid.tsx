@@ -8,6 +8,7 @@ export function KeyValueGrid({
     disabled,
     keyLabel,
     description,
+    secrets,
 }: KeyValueViewProps) {
     return (
         <table
@@ -41,6 +42,7 @@ export function KeyValueGrid({
                         disabled={disabled}
                         keyLocked={table.keyLocked}
                         description={description}
+                        secrets={secrets}
                         onUpdate={table.update}
                         onRemove={table.remove}
                     />

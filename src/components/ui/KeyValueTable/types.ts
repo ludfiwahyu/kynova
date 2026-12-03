@@ -20,6 +20,8 @@ export interface KeyValueTableProps {
     description?: boolean
     /** Shows an add button under the table with this label; it moves to the empty last row. */
     addLabel?: string
+    /** Rows can be marked secret; their values are left out of a git repository. */
+    secrets?: boolean
 }
 
 export interface KeyValueTableOptions {
@@ -59,6 +61,14 @@ export interface RowView {
     description: string
     labels: RowLabels
     placeholders: RowPlaceholders
+    secret: RowSecret
+}
+
+export interface RowSecret {
+    isOn: boolean
+    label: string
+    /** The row type after a click. */
+    next: string | undefined
 }
 
 export interface RowViewOptions {
@@ -96,6 +106,7 @@ export interface ViewModeConfig {
 export type KeyValueTableState = ReturnType<typeof useKeyValueTable>
 
 export interface KeyValueViewProps {
+    secrets?: boolean
     table: KeyValueTableState
     variables: Variables
     disabled: boolean
@@ -110,6 +121,7 @@ export interface BulkEditorProps {
 }
 
 export interface KeyValueRowProps {
+    secrets?: boolean
     view: RowView
     variables: Variables
     disabled: boolean

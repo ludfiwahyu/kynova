@@ -13,6 +13,9 @@ export const API_SERVICES = {
     invite: (token: string) => `/api/invites/${token}`,
     acceptInvite: (token: string) => `/api/invites/${token}/accept`,
 
+    repository: (workspaceId: string, action = '') =>
+        `/api/workspaces/${workspaceId}/repository${action ? `/${action}` : ''}`,
+
     send: '/api/send',
     /** The same, answered line by line with how much of the response has arrived. */
     sendStream: '/api/send/stream',

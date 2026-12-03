@@ -10,6 +10,7 @@ import {
 import { CollectionsView } from '@/pages/collections'
 import { EnvironmentsView } from '@/pages/environments'
 import { HistoryView } from '@/pages/history'
+import { SourceControlView } from '@/pages/repository'
 
 export function Sidebar() {
     const sidebar = useSidebar()
@@ -58,6 +59,7 @@ export function Sidebar() {
                     {sidebar.active === 'collections' && <CollectionsView />}
                     {sidebar.active === 'environments' && <EnvironmentsView />}
                     {sidebar.active === 'history' && <HistoryView />}
+                    {sidebar.active === 'git' && <SourceControlView />}
                 </aside>
             )}
         </div>

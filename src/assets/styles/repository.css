@@ -1,0 +1,109 @@
+/* Git: the Source Control view, the top bar button and the pull preview. */
+
+.kv:has(.kv-secret) col.kv-actions {
+    width: 60px;
+}
+
+.kv-secret[aria-pressed='true'] {
+    opacity: 1;
+    color: var(--warn);
+}
+
+.git-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3) var(--space-4);
+}
+
+.git-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+    min-width: 0;
+}
+
+.git-line > .grow {
+    min-width: 0;
+}
+
+.git-note {
+    color: var(--ink-2);
+    font-size: var(--text-xs);
+}
+
+.git-heading {
+    margin-top: var(--space-3);
+    color: var(--ink-2);
+    font-size: var(--text-xs);
+    font-weight: 600;
+}
+
+.git-list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.git-row {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    min-width: 0;
+    min-height: var(--row-height);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+}
+
+.git-row:hover {
+    background: var(--hover);
+}
+
+.git-name {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+}
+
+.git-mark {
+    width: 1ch;
+    font-family: var(--font-code);
+    font-weight: 700;
+}
+
+.git-mark[data-type='added'] {
+    color: var(--ok);
+}
+
+.git-mark[data-type='changed'] {
+    color: var(--warn);
+}
+
+.git-mark[data-type='deleted'] {
+    color: var(--danger);
+}
+
+.git-diff {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--space-3);
+}
+
+.git-diff pre {
+    max-height: 50vh;
+    margin: var(--space-1) 0 0;
+    padding: var(--space-2);
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    font-family: var(--font-code);
+    font-size: var(--text-xs);
+}
+
+.git-preview {
+    max-height: 50vh;
+    overflow-y: auto;
+}

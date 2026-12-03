@@ -20,6 +20,7 @@ export function KeyValueTable({
     fixedKeys = false,
     description = true,
     addLabel,
+    secrets,
 }: KeyValueTableProps) {
     const table = useKeyValueTable({
         rows,
@@ -100,6 +101,7 @@ export function KeyValueTable({
                     disabled={disabled}
                     keyLabel={keyLabel}
                     description={description}
+                    secrets={secrets}
                 />
             )}
         </div>

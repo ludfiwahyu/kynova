@@ -61,6 +61,7 @@ export function EnvironmentView({ environment }: EnvironmentViewProps) {
                     variables={view.variables}
                     keyLabel="Variable"
                     addLabel="Add variable"
+                    secrets
                 />
             </div>
         </div>
