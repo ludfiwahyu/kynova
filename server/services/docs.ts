@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 
 import { db, type Queryable } from '#server/database/index.ts'
+import type { RepositoryLink } from '#shared/repository.ts'
 import type {
     ArchiveEntry,
     ChangeMessage,
@@ -36,7 +37,10 @@ const MAX_COMMENT_LENGTH = 5000
 /** Saved request versions live in the docs table under their own entity, which is never synced. */
 const VERSIONS = 'versions'
 
-type StoredEntity = Entity | typeof VERSIONS
+/** The workspace's git repository link; stored like versions, never synced. */
+const REPOSITORY = 'repository'
+
+type StoredEntity = Entity | typeof VERSIONS | typeof REPOSITORY
 
 /** Reads and writes one workspace's documents, through `query` (the database or a transaction). */
 function workspaceDocs(query: Queryable, workspaceId: string) {
@@ -90,6 +94,37 @@ function workspaceDocs(query: Queryable, workspaceId: string) {
 }
 
 type Docs = ReturnType<typeof workspaceDocs>
+
+export type StoredRepositoryLink = RepositoryLink & { synced: string | null }
+
+export async function loadRepositoryLink(
+    workspaceId: string,
+): Promise<StoredRepositoryLink | null> {
+    const row = await db.get<{ data: string }>(
+        'SELECT data FROM docs WHERE workspace_id = ? AND entity = ? AND id = ?',
+        [workspaceId, REPOSITORY, REPOSITORY],
+    )
+
+    return row ? JSON.parse(row.data) : null
+}
+
+export async function saveRepositoryLink(
+    workspaceId: string,
+    link: StoredRepositoryLink | null,
+): Promise<void> {
+    const docs = workspaceDocs(db, workspaceId)
+
+    if (!link) {
+        await docs.remove(REPOSITORY, REPOSITORY)
+
+        return
+    }
+
+    await docs.save(REPOSITORY, {
+        id: REPOSITORY,
+        ...link,
+    })
+}
 
 /** One stored document, or null when it is gone. */
 export function loadDoc<E extends Entity>(

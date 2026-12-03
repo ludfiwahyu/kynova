@@ -1,6 +1,7 @@
 import {
     BookOpen,
     Braces,
+    GitBranch,
     History,
     LibraryBig,
     MessageCircleMore,
@@ -29,6 +30,11 @@ export const SIDEBAR_VIEWS: {
         id: 'history',
         label: 'History',
         icon: History,
+    },
+    {
+        id: 'git',
+        label: 'Source Control',
+        icon: GitBranch,
     },
 ]
 
@@ -185,3 +191,14 @@ export const MIN_WORK_HEIGHT = 220
 export const MIN_BOTTOM_HEIGHT = 120
 
 export const MISSING_LINK_NOTICE = 'That link points to something that was deleted.'
+
+export const CONNECTION_TABS = [
+    {
+        id: 'database',
+        label: 'Database',
+    },
+    {
+        id: 'repository',
+        label: 'Repository (optional)',
+    },
+] as const

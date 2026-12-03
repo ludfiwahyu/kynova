@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react'
+import { Lock, LockOpen, Trash2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/Button/Button'
 import type { KeyValueRowProps } from '@/components/ui/KeyValueTable/types'
@@ -10,6 +10,7 @@ export function KeyValueRow({
     disabled,
     keyLocked,
     description,
+    secrets,
     onUpdate,
     onRemove,
 }: KeyValueRowProps) {
@@ -70,6 +71,19 @@ export function KeyValueRow({
             )}
 
             <td>
+                {secrets && view.canRemove && (
+                    <Button
+                        variant="icon"
+                        className="kv-remove kv-secret"
+                        aria-label={view.secret.label}
+                        aria-pressed={view.secret.isOn}
+                        title={view.secret.label}
+                        disabled={disabled}
+                        icon={view.secret.isOn ? <Lock size={14} /> : <LockOpen size={14} />}
+                        onClick={() => onUpdate(row, { type: view.secret.next })}
+                    />
+                )}
+
                 {view.canRemove && (
                     <Button
                         variant="icon"

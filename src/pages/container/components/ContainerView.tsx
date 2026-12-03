@@ -66,6 +66,7 @@ export function ContainerView({ item }: ContainerViewProps) {
                                 variables={view.variables}
                                 keyLabel="Variable"
                                 onChange={view.changeVariables}
+                                secrets
                             />
                         </>
                     )}

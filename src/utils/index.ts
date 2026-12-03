@@ -29,6 +29,12 @@ export * from './mappers/contentTypes'
 export * from './mappers/environmentFormat'
 export * from './mappers/exportFormat'
 
+// repository
+export * from './repository/compare'
+export * from './repository/pullRequest'
+export * from './repository/secrets'
+export * from './repository/snapshot'
+
 // request
 export * from './request/buildRequest'
 export * from './request/issues'

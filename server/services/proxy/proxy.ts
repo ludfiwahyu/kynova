@@ -96,7 +96,7 @@ const publicOnlyLookup = ((hostname, options, callback) => {
     )
 }) as LookupFunction
 
-const publicOnlyAgent = new Agent({ connect: { lookup: publicOnlyLookup } })
+export const publicOnlyAgent = new Agent({ connect: { lookup: publicOnlyLookup } })
 
 /** Validates untrusted JSON into a `SendRequest`. */
 /** Reads the optional send settings; anything malformed is refused rather than guessed. */
@@ -203,7 +203,7 @@ export function parseSendRequest(body: Record<string, unknown>): SendRequest {
     } as SendRequest
 }
 
-function parseTarget(rawUrl: string): URL {
+export function parseTarget(rawUrl: string): URL {
     let url: URL
 
     try {
@@ -223,7 +223,7 @@ function parseTarget(rawUrl: string): URL {
 }
 
 /** Names are checked when connecting; an address written in the URL never goes through DNS, so it is checked here. */
-function assertPublicAddress(url: URL): void {
+export function assertPublicAddress(url: URL): void {
     const hostname = url.hostname.replace(/^\[|\]$/g, '') // Strip IPv6 brackets.
 
     if (isPrivateAddress(hostname)) {

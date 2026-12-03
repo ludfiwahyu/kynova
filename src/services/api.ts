@@ -2,6 +2,14 @@ import { API_SERVICES } from '@/constants'
 import { HEADER, MIME } from '#shared/http.ts'
 import { STATUS } from '#shared/http.ts'
 import type {
+    RepositoryAuth,
+    RepositoryFileChanges,
+    RepositoryFiles,
+    RepositoryMergeSource,
+    RepositoryPull,
+    RepositoryState,
+} from '#shared/repository.ts'
+import type {
     AssignableRole,
     InvitePreview,
     SendRequest,
@@ -145,6 +153,49 @@ export interface DatabaseInput {
 interface Session {
     user: User | null
     workspaces: Workspace[]
+}
+
+const repository = <T = RepositoryState>(
+    method: string,
+    workspaceId: string,
+    action = '',
+    body?: unknown,
+) => call<T>(method, API_SERVICES.repository(workspaceId, action), body)
+
+export const repositoryApi = {
+    state: (id: string) => repository('GET', id),
+    connect: (
+        id: string,
+        input: {
+            url: string
+            branch: string
+            folder: string
+            auth: RepositoryAuth
+        },
+    ) => repository('PUT', id, '', input),
+    disconnect: (id: string) => repository<void>('DELETE', id),
+    pull: (id: string, auth: RepositoryAuth) =>
+        repository<RepositoryPull>('POST', id, 'pull', { auth }),
+    files: (id: string, commit: string) =>
+        repository<RepositoryFiles>('POST', id, 'files', { commit }),
+    synced: (id: string, commit: string) => repository('POST', id, 'synced', { commit }),
+    commit: (
+        id: string,
+        input: {
+            head: string | null
+            files: RepositoryFileChanges
+            message: string
+            mergeParent: string | null
+        },
+    ) => repository('POST', id, 'commit', input),
+    push: (id: string, auth: RepositoryAuth) => repository('POST', id, 'push', { auth }),
+    branch: (id: string, name: string, create: boolean) =>
+        repository('POST', id, 'branch', {
+            name,
+            create,
+        }),
+    mergeSource: (id: string, branch: string) =>
+        repository<RepositoryMergeSource>('POST', id, 'merge', { branch }),
 }
 
 export const api = {

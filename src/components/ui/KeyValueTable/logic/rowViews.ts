@@ -1,4 +1,5 @@
 import type { RowView, RowViewOptions } from '@/components/ui/KeyValueTable/types'
+import { SECRET_TYPE } from '@/utils'
 import type { KeyValue } from '#shared/types.ts'
 
 import { COLUMNS } from './config'
@@ -8,6 +9,7 @@ function buildRowView(row: KeyValue, options: RowViewOptions): RowView {
 
     const isBlank = row.id === blankId
     const name = row.key || keyLabel
+    const isSecret = row.type === SECRET_TYPE
 
     return {
         row,
@@ -16,6 +18,14 @@ function buildRowView(row: KeyValue, options: RowViewOptions): RowView {
         canToggle: !isBlank && !fixedKeys,
         canRemove: !isBlank && canAdd,
         description: row.description ?? '',
+
+        secret: {
+            isOn: isSecret,
+            label: isSecret
+                ? `${name} is secret: left out of the repository`
+                : `Mark ${name} secret`,
+            next: isSecret ? undefined : SECRET_TYPE,
+        },
 
         labels: {
             toggle: `Use ${row.key || 'this row'}`,

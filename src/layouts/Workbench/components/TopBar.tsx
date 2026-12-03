@@ -2,6 +2,7 @@ import { MailPlus } from 'lucide-react'
 
 import { Button, Logo } from '@/components'
 import { AccountMenu } from '@/layouts/Workbench/components/AccountMenu'
+import { ConnectionButton } from '@/layouts/Workbench/components/ConnectionButton'
 import { DesktopMenu } from '@/layouts/Workbench/components/DesktopMenu'
 import { QuickSearch } from '@/layouts/Workbench/components/QuickSearch'
 import { SettingsMenu } from '@/layouts/Workbench/components/SettingsMenu'
@@ -10,7 +11,6 @@ import { WorkspaceMenu } from '@/layouts/Workbench/components/WorkspaceMenu'
 import { useTopBar } from '@/layouts/Workbench/hooks/useTopBar'
 import { APP_NAME, INVITE_ICON_SIZE, LOGO_SIZE } from '@/layouts/Workbench/logic/config'
 import { MembersDialog, PresenceStack } from '@/pages/collaboration'
-import { DatabaseStatus } from '@/pages/database'
 
 export function TopBar() {
     const bar = useTopBar()
@@ -37,7 +37,7 @@ export function TopBar() {
 
             <div className="topbar-end">
                 <PresenceStack />
-                <DatabaseStatus />
+                <ConnectionButton />
 
                 <Button
                     variant="plain"

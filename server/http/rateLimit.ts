@@ -6,11 +6,7 @@ import { HttpError } from './router.ts'
 
 const PRUNE_ABOVE = 10_000
 
-/**
- * Allows `limit` attempts per key in each `windowMs`. Kept in memory, so it
- * resets when the server restarts. Returns a function that records one attempt
- * and throws `429` once the key is over its limit.
- */
+/** Throws `429` past `limit` attempts per key per window. In memory, so a restart resets it. */
 export function createRateLimit(limit: number, windowMs: number): (key: string) => void {
     const windows = new Map<
         string,

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 import type { useDatabasePicker } from '@/pages/database/hooks/useDatabasePicker'
+import type { DatabaseStatus } from '@/services'
 import type { SslMode } from '#shared/databaseUrl.ts'
 
 export interface DatabasePickerProps {
@@ -37,3 +38,8 @@ export interface ChoiceView {
 }
 
 export type { SslMode }
+
+export interface DatabaseSettingsProps {
+    current: DatabaseStatus
+    onSwitched: () => void
+}

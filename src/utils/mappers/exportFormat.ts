@@ -241,13 +241,23 @@ function exportRequest(item: HttpItem, order: Required<KeyOrder>): Json {
     return ordered(exported, order.request)
 }
 
-function exportChildren(items: ItemsById, parentId: string, order: Required<KeyOrder>): Json[] {
+function exportChildren(
+    items: ItemsById,
+    parentId: string,
+    order: Required<KeyOrder>,
+    withIds: boolean,
+): Json[] {
     return childrenOf(items, parentId).flatMap((item): Json[] => {
+        const id = withIds ? { id: item.id } : {}
+
         if (item.kind === 'folder') {
-            const folder: Json = { name: item.name }
+            const folder: Json = {
+                ...id,
+                name: item.name,
+            }
 
             withOptional(folder, 'description', item.description)
-            folder.item = exportChildren(items, item.id, order)
+            folder.item = exportChildren(items, item.id, order, withIds)
             withOptional(folder, 'event', exportEvents(item.scripts))
 
             return [ordered(folder, order.folder)]
@@ -255,6 +265,7 @@ function exportChildren(items: ItemsById, parentId: string, order: Required<KeyO
 
         if (item.kind === 'http') {
             const request: Json = {
+                ...id,
                 name: item.name,
                 request: exportRequest(item, order),
                 response: [],
@@ -269,7 +280,12 @@ function exportChildren(items: ItemsById, parentId: string, order: Required<KeyO
     })
 }
 
-export function exportCollection(items: ItemsById, collectionId: string): string {
+/** `withIds` keeps every item's id in the file, so a repository copy can be matched again. */
+export function exportCollection(
+    items: ItemsById,
+    collectionId: string,
+    { withIds = false } = {},
+): string {
     const collection = items[collectionId] as CollectionItem
     const order = {
         ...KEY_ORDER,
@@ -278,7 +294,7 @@ export function exportCollection(items: ItemsById, collectionId: string): string
 
     const info: Json = {}
 
-    withOptional(info, COLLECTION_ID_KEY, collection.sourceId)
+    withOptional(info, COLLECTION_ID_KEY, withIds ? collection.id : collection.sourceId)
     info.name = collection.name
     withOptional(info, 'description', collection.description)
     info.schema = COLLECTION_SCHEMA
@@ -289,7 +305,7 @@ export function exportCollection(items: ItemsById, collectionId: string): string
         exported.variable = exportPairs(collection.variables)
     }
 
-    exported.item = exportChildren(items, collectionId, order)
+    exported.item = exportChildren(items, collectionId, order, withIds)
     withOptional(exported, 'event', exportEvents(collection.scripts))
 
     return JSON.stringify(ordered(exported, order.collection), null, 2)
@@ -538,14 +554,18 @@ function itemExtras(description: unknown, events: unknown): Pick<Item, 'descript
     return extras
 }
 
-function importChildren(nodes: unknown, parentId: string): Item[] {
+/** The id of a node: its position's names, `trail`, are given for files that carry none. */
+export type IdSource = (node: Json, trail: string) => string
+
+function importChildren(nodes: unknown, parentId: string, idFor: IdSource, trail = ''): Item[] {
     if (!Array.isArray(nodes)) {
         return []
     }
 
     return nodes.flatMap((node: Json, order): Item[] => {
+        const here = `${trail}/${order}:${node.name}`
         const base = {
-            id: newId(),
+            id: idFor(node, here),
             parentId,
             name: String(node.name ?? 'Untitled'),
             order,
@@ -558,7 +578,7 @@ function importChildren(nodes: unknown, parentId: string): Item[] {
                 ...itemExtras(node.description, node.event),
             }
 
-            return [folder, ...importChildren(node.item, base.id)]
+            return [folder, ...importChildren(node.item, base.id, idFor, here)]
         }
 
         if (node.request) {
@@ -635,7 +655,11 @@ function readKeyOrder(data: Json): KeyOrder {
  * Converts a Collection v2.1 file into items with fresh ids.
  * The collection itself comes first. Throws when the text is not a collection.
  */
-export function importCollection(text: string, order: number): Item[] {
+export function importCollection(
+    text: string,
+    order: number,
+    idFor: IdSource = () => newId(),
+): Item[] {
     let data: Json
 
     try {
@@ -649,7 +673,7 @@ export function importCollection(text: string, order: number): Item[] {
     }
 
     const collection: CollectionItem = {
-        id: newId(),
+        id: idFor({ id: data.info[COLLECTION_ID_KEY] }, ''),
         kind: 'collection',
         parentId: null,
         name: data.info.name,
@@ -668,5 +692,5 @@ export function importCollection(text: string, order: number): Item[] {
 
     collection.keyOrder = readKeyOrder(data)
 
-    return [collection, ...importChildren(data.item, collection.id)]
+    return [collection, ...importChildren(data.item, collection.id, idFor)]
 }

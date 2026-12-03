@@ -3,4 +3,5 @@ export const STORAGE_KEYS = {
     preferences: 'kynova.preferences',
     database: 'kynova.db',
     drafts: 'kynova.drafts',
+    repository: 'kynova.repository',
 } as const

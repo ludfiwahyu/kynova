@@ -9,13 +9,20 @@ import { handleApi, isAllowedHost } from './http/router.ts'
 import { serveStatic } from './http/static.ts'
 import { authRoutes } from './routes/auth.ts'
 import { databaseRoutes } from './routes/database.ts'
+import { repositoryRoutes } from './routes/repository.ts'
 import { sendRoutes } from './routes/send.ts'
 import { workspaceRoutes } from './routes/workspaces.ts'
 import { purgeExpiredSessions } from './services/auth.ts'
 import { attachRealtime } from './services/realtime.ts'
 import { purgeExpiredInvites } from './services/workspaces.ts'
 
-const routes = [...authRoutes, ...databaseRoutes, ...workspaceRoutes, ...sendRoutes]
+const routes = [
+    ...authRoutes,
+    ...databaseRoutes,
+    ...workspaceRoutes,
+    ...repositoryRoutes,
+    ...sendRoutes,
+]
 const PURGE_INTERVAL_MS = 60 * 60 * 1000
 
 const server = createServer((req, res) => {
