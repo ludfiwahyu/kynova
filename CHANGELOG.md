@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/ludfiwahyu/kynova/compare/v0.2.0...v0.3.0) (2026-12-03)
+
+
+### Features
+
+* share collections and environments through a git repository ([2545429](https://github.com/ludfiwahyu/kynova/commit/254542944810afe1aaa551dc46b0d81c494bda51))
+* share collections and environments through a git repository ([11d0506](https://github.com/ludfiwahyu/kynova/commit/11d050657121303360818dbdd3e138103a6752d8))
+
 ## [0.2.0](https://github.com/ludfiwahyu/kynova/compare/v0.1.1...v0.2.0) (2026-11-26)
 
 
