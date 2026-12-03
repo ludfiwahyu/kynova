@@ -1,8 +1,9 @@
-# Pushing to main runs release-please. It reads the commit types (feat, fix, BREAKING:) since
-# the last release and keeps a "Release PR" open that raises the version in package.json and
-# writes CHANGELOG.md. Merging that PR creates the tag and the GitHub Release; the build jobs
-# below then add the Mac .dmg and the Windows installer to that Release,
-# with latest.yml and the .blockmap the installed Windows app reads to update itself.
+# Pushing a version tag (v1.2.3) creates the GitHub Release, then the build jobs add the Mac
+# .dmg, the Windows installer and the portable .exe to it, with latest.yml and the .blockmap the
+# installed Windows app reads to update itself. No bot commits and no extra branches.
+#
+# To release: raise the version (npm version 1.2.3 --no-git-tag-version) on dev, merge dev into
+# main, then tag main and push the tag. The tag must match the version in package.json.
 #
 # The apps are not signed. Signing needs an Apple Developer ID and a Windows code-signing
 # certificate, given to electron-builder as secrets (see https://www.electron.build/code-signing).
@@ -10,30 +11,30 @@ name: Release
 
 on:
     push:
-        branches: [main]
+        tags: ['v*']
 
 permissions:
     contents: write
-    pull-requests: write
 
 jobs:
-    release-please:
+    release:
         runs-on: ubuntu-latest
-        outputs:
-            release_created: ${{ steps.release.outputs.release_created }}
-            tag_name: ${{ steps.release.outputs.tag_name }}
         steps:
-            - uses: googleapis/release-please-action@v4
-              id: release
-              with:
-                  # The user's own token, so release commits carry their name and not the bot's.
-                  token: ${{ secrets.RELEASE_TOKEN || github.token }}
-                  config-file: release-please-config.json
-                  manifest-file: .release-please-manifest.json
+            - uses: actions/checkout@v4
+            - name: Check the tag against package.json
+              run: |
+                  version="v$(node -p "require('./package.json').version")"
+                  if [ "$version" != "$GITHUB_REF_NAME" ]; then
+                      echo "Tag $GITHUB_REF_NAME does not match package.json ($version)"
+                      exit 1
+                  fi
+            - name: Create the release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
 
     build:
-        needs: release-please
-        if: needs.release-please.outputs.release_created == 'true'
+        needs: release
         strategy:
             fail-fast: false
             matrix:
@@ -47,8 +48,6 @@ jobs:
         runs-on: ${{ matrix.os }}
         steps:
             - uses: actions/checkout@v4
-              with:
-                  ref: ${{ needs.release-please.outputs.tag_name }}
             - uses: actions/setup-node@v4
               with:
                   node-version: 26
@@ -61,5 +60,4 @@ jobs:
               shell: bash
               env:
                   GH_TOKEN: ${{ github.token }}
-                  TAG: ${{ needs.release-please.outputs.tag_name }}
-              run: gh release upload "$TAG" ${{ matrix.files }} --clobber
+              run: gh release upload "$GITHUB_REF_NAME" ${{ matrix.files }} --clobber
