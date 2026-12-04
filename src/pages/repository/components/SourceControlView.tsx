@@ -1,4 +1,4 @@
-import { ArrowDownToLine, ArrowUpFromLine, GitPullRequest, Plus } from 'lucide-react'
+import { ArrowDownToLine, ArrowUpFromLine, GitPullRequest, Plus, RefreshCw } from 'lucide-react'
 
 import {
     Button,
@@ -55,6 +55,14 @@ export function SourceControlView() {
                     <p className="git-note">{git.counts}</p>
 
                     <div className="git-line">
+                        <Button
+                            icon={<RefreshCw size={ICON_SIZE} />}
+                            disabled={!git.canWrite}
+                            onClick={git.fetch}
+                        >
+                            Fetch
+                        </Button>
+
                         <Button
                             icon={<ArrowDownToLine size={ICON_SIZE} />}
                             disabled={!git.canWrite}

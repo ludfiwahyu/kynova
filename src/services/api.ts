@@ -5,6 +5,7 @@ import type {
     RepositoryAuth,
     RepositoryFileChanges,
     RepositoryFiles,
+    RepositoryLogin,
     RepositoryMergeSource,
     RepositoryPull,
     RepositoryState,
@@ -174,8 +175,10 @@ export const repositoryApi = {
         },
     ) => repository('PUT', id, '', input),
     disconnect: (id: string) => repository<void>('DELETE', id),
-    pull: (id: string, auth: RepositoryAuth) =>
-        repository<RepositoryPull>('POST', id, 'pull', { auth }),
+    login: (id: string) => repository<{ login: RepositoryLogin | null }>('GET', id, 'auth'),
+    saveAuth: (id: string, auth: RepositoryAuth) => repository<void>('PUT', id, 'auth', { auth }),
+    fetch: (id: string) => repository('POST', id, 'fetch', {}),
+    pull: (id: string) => repository<RepositoryPull>('POST', id, 'pull', {}),
     files: (id: string, commit: string) =>
         repository<RepositoryFiles>('POST', id, 'files', { commit }),
     synced: (id: string, commit: string) => repository('POST', id, 'synced', { commit }),
@@ -188,7 +191,7 @@ export const repositoryApi = {
             mergeParent: string | null
         },
     ) => repository('POST', id, 'commit', input),
-    push: (id: string, auth: RepositoryAuth) => repository('POST', id, 'push', { auth }),
+    push: (id: string) => repository('POST', id, 'push', {}),
     branch: (id: string, name: string, create: boolean) =>
         repository('POST', id, 'branch', {
             name,

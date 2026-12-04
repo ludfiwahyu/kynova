@@ -1,3 +1,4 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:net'
 import path from 'node:path'
 
@@ -49,18 +50,42 @@ let server: Electron.UtilityProcess | null = null
 let origin = ''
 let quitting = false
 
-/** A port nothing else uses right now, on this computer only. */
-function freePort(): Promise<number> {
+/** `wanted` if nothing else uses it, `0` for any free port. On this computer only. */
+function freePort(wanted: number): Promise<number> {
     return new Promise((resolve, reject) => {
         const probe = createServer()
 
         probe.once('error', reject)
-        probe.listen(0, '127.0.0.1', () => {
+        probe.listen(wanted, '127.0.0.1', () => {
             const { port } = probe.address() as { port: number }
 
             probe.close(() => resolve(port))
         })
     })
+}
+
+/**
+ * The same port as last time when it is free: the page's origin includes it, and the
+ * browser keeps layout, themes and drafts per origin.
+ */
+async function serverPort(): Promise<number> {
+    const file = path.join(app.getPath('userData'), 'port')
+    const last = existsSync(file) ? Number(readFileSync(file, 'utf8')) : 0
+
+    if (last > 0) {
+        try {
+            return await freePort(last)
+        } catch {
+            return freePort(0)
+        }
+    }
+
+    const port = await freePort(0)
+
+    mkdirSync(path.dirname(file), { recursive: true })
+    writeFileSync(file, String(port))
+
+    return port
 }
 
 /** Waits until the server answers, for at most `timeoutMs`. */
@@ -93,7 +118,7 @@ async function startServer(): Promise<void> {
         return
     }
 
-    const port = await freePort()
+    const port = await serverPort()
 
     origin = `http://127.0.0.1:${port}`
 

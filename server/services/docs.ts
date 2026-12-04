@@ -40,7 +40,10 @@ const VERSIONS = 'versions'
 /** The workspace's git repository link; stored like versions, never synced. */
 const REPOSITORY = 'repository'
 
-type StoredEntity = Entity | typeof VERSIONS | typeof REPOSITORY
+/** Each member's git username and sealed token, by user id; never synced. */
+const REPOSITORY_AUTH = 'repositoryAuth'
+
+type StoredEntity = Entity | typeof VERSIONS | typeof REPOSITORY | typeof REPOSITORY_AUTH
 
 /** Reads and writes one workspace's documents, through `query` (the database or a transaction). */
 function workspaceDocs(query: Queryable, workspaceId: string) {
@@ -124,6 +127,33 @@ export async function saveRepositoryLink(
         id: REPOSITORY,
         ...link,
     })
+}
+
+export interface StoredRepositoryAuth {
+    id: string
+    url: string
+    username: string
+    /** Encrypted; see `git/credentials.ts`. */
+    token: string
+}
+
+export async function loadRepositoryAuth(
+    workspaceId: string,
+    userId: string,
+): Promise<StoredRepositoryAuth | null> {
+    const row = await db.get<{ data: string }>(
+        'SELECT data FROM docs WHERE workspace_id = ? AND entity = ? AND id = ?',
+        [workspaceId, REPOSITORY_AUTH, userId],
+    )
+
+    return row ? JSON.parse(row.data) : null
+}
+
+export async function saveRepositoryAuthDoc(
+    workspaceId: string,
+    auth: StoredRepositoryAuth,
+): Promise<void> {
+    await workspaceDocs(db, workspaceId).save(REPOSITORY_AUTH, auth)
 }
 
 /** One stored document, or null when it is gone. */

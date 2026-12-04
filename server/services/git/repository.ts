@@ -245,6 +245,18 @@ export function disconnectRepository(workspaceId: string): Promise<void> {
     })
 }
 
+/** Reads the git server's commits without moving the branch. */
+export function checkRepository(
+    workspaceId: string,
+    auth: RepositoryAuth,
+): Promise<RepositoryState> {
+    return withLink(workspaceId, async (gitdir, link) => {
+        await fetchRemote(gitdir, auth)
+
+        return stateOf(gitdir, link)
+    })
+}
+
 /** Fetches and moves the branch to the git server's commits. */
 export function pullRepository(workspaceId: string, auth: RepositoryAuth): Promise<RepositoryPull> {
     return withLink(workspaceId, async (gitdir, link) => {

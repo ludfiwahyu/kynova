@@ -5,9 +5,8 @@ import { DEFAULT_BRANCH } from '@/pages/repository/logic/config'
 import {
     connectRepository,
     disconnectRepository,
-    saveRepositoryAuth,
+    saveRepositoryLogin,
     useRepository,
-    useRepositoryAuth,
     useWorkspace,
 } from '@/stores'
 
@@ -16,13 +15,14 @@ export function useRepositoryForm(onDone: () => void) {
     const busy = useRepository((state) => state.busy)
     const error = useRepository((state) => state.error)
     const role = useWorkspace((state) => state.role)
-    const stored = useRepositoryAuth((state) => (link ? state.byUrl[link.url] : undefined))
-    const [url, setUrl] = useState(link?.url ?? '')
+    const login = useRepository((state) => state.login)
+    const [url, setUrl] = useState(link?.url ?? login?.url ?? '')
     const [branch, setBranch] = useState(link?.branch ?? DEFAULT_BRANCH)
     const [folder, setFolder] = useState(link?.folder ?? '')
-    const [username, setUsername] = useState(stored?.username ?? '')
-    const [token, setToken] = useState(stored?.token ?? '')
+    const [username, setUsername] = useState(login?.username ?? '')
+    const [token, setToken] = useState('')
     const isOwner = role === 'owner'
+    const hasSavedToken = Boolean(login && login.url === (isOwner ? url.trim() : link?.url))
     const [wantsOn, setWantsOn] = useState(false)
     const isOn = Boolean(link) || wantsOn
     const auth = {
@@ -35,8 +35,9 @@ export function useRepositoryForm(onDone: () => void) {
 
         // Members other than the owner only keep their own token.
         if (!isOwner && link) {
-            saveRepositoryAuth(link.url, auth)
-            onDone()
+            if (await saveRepositoryLogin(auth)) {
+                onDone()
+            }
 
             return
         }
@@ -86,6 +87,8 @@ export function useRepositoryForm(onDone: () => void) {
         setUsername,
         token,
         setToken,
+        hasSavedToken,
+        tokenPlaceholder: hasSavedToken ? 'Saved. Type a new one to replace it.' : '',
         error,
         submit,
         toggle,

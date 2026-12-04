@@ -8,10 +8,16 @@ export interface RepositoryLink {
     defaultBranch: string
 }
 
-/** Sent with each request that reaches the git server; the Kynova server never stores it. */
+/** Sent once to be saved; the server keeps the token encrypted and never sends it back. */
 export interface RepositoryAuth {
     username: string
     token: string
+}
+
+/** What a member has saved, without the token. */
+export interface RepositoryLogin {
+    url: string
+    username: string
 }
 
 export interface RepositoryCommit {
