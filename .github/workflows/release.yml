@@ -1,9 +1,12 @@
-# Pushing a version tag (v1.2.3) creates the GitHub Release, then the build jobs add the Mac
-# .dmg, the Windows installer and the portable .exe to it, with latest.yml and the .blockmap the
-# installed Windows app reads to update itself. No bot commits and no extra branches.
+# Every merge into main (a pull request from dev) releases the version in package.json. A new
+# version creates the tag v<version> and the GitHub Release; the same version again moves the tag
+# to the new commit and replaces the files. The build jobs add the Mac .dmg, the Windows installer
+# and the portable .exe, with latest.yml and the .blockmap the installed Windows app reads to
+# update itself. When every build has passed, the files of all other releases are deleted (the
+# releases, notes and tags stay). No bot commits and no extra branches.
 #
-# To release: raise the version (npm version 1.2.3 --no-git-tag-version) on dev, merge dev into
-# main, then tag main and push the tag. The tag must match the version in package.json.
+# Installed apps update only to a higher version: raise it on dev (npm version 1.2.3
+# --no-git-tag-version) before merging when users should get the change.
 #
 # The apps are not signed. Signing needs an Apple Developer ID and a Windows code-signing
 # certificate, given to electron-builder as secrets (see https://www.electron.build/code-signing).
@@ -11,7 +14,11 @@ name: Release
 
 on:
     push:
-        tags: ['v*']
+        branches: [main]
+
+# One release at a time; a second merge waits for the first.
+concurrency:
+    group: release
 
 permissions:
     contents: write
@@ -19,19 +26,23 @@ permissions:
 jobs:
     release:
         runs-on: ubuntu-latest
+        outputs:
+            tag: ${{ steps.version.outputs.tag }}
         steps:
             - uses: actions/checkout@v4
-            - name: Check the tag against package.json
-              run: |
-                  version="v$(node -p "require('./package.json').version")"
-                  if [ "$version" != "$GITHUB_REF_NAME" ]; then
-                      echo "Tag $GITHUB_REF_NAME does not match package.json ($version)"
-                      exit 1
-                  fi
-            - name: Create the release
+            - name: Read the version from package.json
+              id: version
+              run: echo "tag=v$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+            - name: Create the release, or move its tag to this commit
               env:
                   GH_TOKEN: ${{ github.token }}
-              run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
+                  TAG: ${{ steps.version.outputs.tag }}
+              run: |
+                  if gh release view "$TAG" > /dev/null 2>&1; then
+                      gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" -f sha="$GITHUB_SHA" -F force=true
+                  else
+                      gh release create "$TAG" --target "$GITHUB_SHA" --generate-notes
+                  fi
 
     build:
         needs: release
@@ -60,4 +71,24 @@ jobs:
               shell: bash
               env:
                   GH_TOKEN: ${{ github.token }}
-              run: gh release upload "$GITHUB_REF_NAME" ${{ matrix.files }} --clobber
+                  TAG: ${{ needs.release.outputs.tag }}
+              run: gh release upload "$TAG" ${{ matrix.files }} --clobber
+
+    cleanup:
+        needs: [release, build]
+        runs-on: ubuntu-latest
+        steps:
+            - name: Delete the files of older releases
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  GH_REPO: ${{ github.repository }}
+                  TAG: ${{ needs.release.outputs.tag }}
+              run: |
+                  gh release list --limit 1000 --json tagName --jq '.[].tagName' | while read -r old; do
+                      if [ "$old" = "$TAG" ]; then
+                          continue
+                      fi
+                      gh release view "$old" --json assets --jq '.assets[].name' | while read -r asset; do
+                          gh release delete-asset "$old" "$asset" --yes
+                      done
+                  done

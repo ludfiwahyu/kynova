@@ -26,7 +26,7 @@ These apply to everything that touches a commit or a push, also when the user as
 6. Never create a branch (local or on GitHub) unless the user asks for that branch.
 7. The only author and committer is the person in the user's own `git config`. Never add `Co-Authored-By` or any other trailer naming someone else, never pass `--author` or change `user.name` / `user.email`, and nothing that would add Claude or another account to the repository's contributors.
 8. Before a commit, check `git branch --show-current` is `dev`. Before a push, check `git log origin/dev..HEAD --format='%an <%ae> | %cn <%ce> | %(trailers)'` shows only the user; if not, stop and say so.
-9. Releases are made by a version tag (`.github/workflows/release.yml`); no bot commits or branches. The user raises the version, tags `main` and pushes the tag.
+9. Every merge into `main` releases the version in `package.json` (`.github/workflows/release.yml`); no bot commits or branches. The user raises the version on `dev` when installed apps should update.
 
 ## Commit messages
 
@@ -175,5 +175,7 @@ Not tested in a browser.
 | 116 | Testing group 115: against a real repository: new commits counted, up to date, new and deleted branches listed, wrong token, viewer, narrow sidebar with three buttons, then Pull | Not started |
 | 117 | Git login saved (user request): username and token are kept on the server per person and workspace, the token AES-256-GCM encrypted with the server secret (`APP_SECRET`, else `targets.secret`) and tied to the repository address; never sent back to the page; saved even when Connect fails; the old plain-text browser copy is removed. The desktop app reuses its port, so layout, themes and drafts survive a restart. Account passwords stay as they were (scrypt hashes). Typecheck and lint. Data: tokens saved in a browser must be entered once more | Done, not run |
 | 118 | Testing group 117: connect, failed connect, reopen, restart, token replaced and kept when empty, a second member's own token, a changed repository address refusing the old token, viewer; desktop: same port after restart, busy port | Not started |
+| 119 | Release on merge (user request; replaces group 113's tag push): every push to `main` releases the version in `package.json` (same version: tag moved, files replaced); after all builds pass, the files of every other release are deleted (releases, notes and tags stay) | Done, not run on GitHub |
+| 120 | Testing group 119: a merge with a new version and one with the same version; five files on the newest release, none on older ones; a failed build deleting nothing; a Windows installed app updating from the release | Not started |
 
 Testing notes: stop only test processes you started, by their recorded PID. `pkill -f "server/index.ts"` also matches the user's own `npm run dev`.
