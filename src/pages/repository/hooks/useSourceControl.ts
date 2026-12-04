@@ -5,6 +5,7 @@ import { toChangeRows, toCommitRows, toDiff } from '@/pages/repository/logic/map
 import type { ChangeRow, DiffText } from '@/pages/repository/types'
 import {
     commitChanges,
+    fetchRepository,
     previewMerge,
     pullRepository,
     pushRepository,
@@ -111,6 +112,7 @@ export function useSourceControl() {
         createBranch,
         chooseBranch,
         merge,
+        fetch: () => void fetchRepository(),
         pull: () => void pullRepository(),
         push: () => void pushRepository(),
         location: link ? `${link.url.replace(/^https?:\/\//, '')} · /${link.folder}` : '',

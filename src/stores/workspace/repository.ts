@@ -1,6 +1,5 @@
 /** The open workspace's git repository: its state, its files, and the actions on it. */
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
 
 import { STORAGE_KEYS } from '@/constants'
 import { repositoryApi } from '@/services'
@@ -12,7 +11,7 @@ import {
     parseFiles,
     type Snapshot,
 } from '@/utils/repository/snapshot'
-import type { RepositoryAuth, RepositoryState } from '#shared/repository.ts'
+import type { RepositoryAuth, RepositoryLogin, RepositoryState } from '#shared/repository.ts'
 
 import {
     addBeside,
@@ -40,6 +39,8 @@ export interface Preview {
 interface RepositoryStore {
     workspaceId: string
     state: RepositoryState | null
+    /** The username and address saved for this person; the token stays on the server. */
+    login: RepositoryLogin | null
     base: Snapshot
     head: Snapshot
     preview: Preview | null
@@ -51,6 +52,7 @@ interface RepositoryStore {
 
 const EMPTY: Omit<RepositoryStore, 'workspaceId'> = {
     state: null,
+    login: null,
     base: emptySnapshot(),
     head: emptySnapshot(),
     preview: null,
@@ -64,28 +66,22 @@ export const useRepository = create<RepositoryStore>(() => ({
     ...EMPTY,
 }))
 
-/** Access tokens per repository address, kept in this browser only. */
-export const useRepositoryAuth = create<{ byUrl: Record<string, RepositoryAuth> }>()(
-    persist(() => ({ byUrl: {} }), { name: STORAGE_KEYS.repository }),
-)
+// Tokens were once kept here as plain text.
+globalThis.localStorage?.removeItem(STORAGE_KEYS.repository)
 
-export function saveRepositoryAuth(url: string, auth: RepositoryAuth): void {
-    useRepositoryAuth.setState(({ byUrl }) => ({
-        byUrl: {
-            ...byUrl,
-            [url]: auth,
-        },
-    }))
+async function loadLogin(workspaceId: string): Promise<void> {
+    const { login } = await repositoryApi.login(workspaceId)
+
+    if (useRepository.getState().workspaceId === workspaceId) {
+        useRepository.setState({ login })
+    }
 }
 
-function authFor(url: string): RepositoryAuth {
-    const auth = useRepositoryAuth.getState().byUrl[url]
-
-    if (!auth) {
-        throw new Error('Add your access token in the repository settings first.')
-    }
-
-    return auth
+export function saveRepositoryLogin(auth: RepositoryAuth): Promise<boolean> {
+    return run('login', async (id) => {
+        await repositoryApi.saveAuth(id, auth)
+        await loadLogin(id)
+    })
 }
 
 async function snapshotAt(workspaceId: string, commit: string | null): Promise<Snapshot> {
@@ -147,7 +143,10 @@ export async function loadRepository(workspaceId: string): Promise<void> {
         ...EMPTY,
         workspaceId,
     })
-    await run('load', async () => adopt(workspaceId, await repositoryApi.state(workspaceId)))
+    await run('load', async () => {
+        await loadLogin(workspaceId)
+        await adopt(workspaceId, await repositoryApi.state(workspaceId))
+    })
 }
 
 export async function refreshRepository(): Promise<void> {
@@ -161,9 +160,9 @@ export function connectRepository(input: {
     auth: RepositoryAuth
 }): Promise<boolean> {
     return run('connect', async (id) => {
-        const state = await repositoryApi.connect(id, input)
+        // The login is saved even when connecting fails.
+        const state = await repositoryApi.connect(id, input).finally(() => loadLogin(id))
 
-        saveRepositoryAuth(state.link!.url, input.auth)
         await adopt(id, state)
 
         return state.head ? 'Connected. Pull to bring the files in.' : 'Connected.'
@@ -187,10 +186,21 @@ export function workspaceSnapshot(paths: Snapshot['paths']): Snapshot {
     })
 }
 
+export function fetchRepository(): Promise<boolean> {
+    return run('fetch', async (id) => {
+        const state = await repositoryApi.fetch(id)
+
+        await adopt(id, state)
+
+        return state.behind
+            ? `${state.behind} new commit(s). Pull to bring them in.`
+            : 'No new commits on the server.'
+    })
+}
+
 export function pullRepository(): Promise<boolean> {
     return run('pull', async (id) => {
-        const { link } = useRepository.getState().state!
-        const { state, discarded } = await repositoryApi.pull(id, authFor(link!.url))
+        const { state, discarded } = await repositoryApi.pull(id)
 
         await adopt(id, state)
 
@@ -326,9 +336,7 @@ export function commitChanges(keys: string[], message: string): Promise<boolean>
 
 export function pushRepository(): Promise<boolean> {
     return run('push', async (id) => {
-        const { link } = useRepository.getState().state!
-
-        await adopt(id, await repositoryApi.push(id, authFor(link!.url)))
+        await adopt(id, await repositoryApi.push(id))
 
         return 'Pushed.'
     })

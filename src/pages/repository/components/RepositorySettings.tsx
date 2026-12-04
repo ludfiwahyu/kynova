@@ -71,7 +71,8 @@ export function RepositorySettings({ onDone }: RepositorySettingsProps) {
 
                     <Field label="Access token">
                         <Input
-                            required
+                            required={!form.hasSavedToken}
+                            placeholder={form.tokenPlaceholder}
                             type="password"
                             autoComplete="off"
                             value={form.token}
@@ -80,8 +81,8 @@ export function RepositorySettings({ onDone }: RepositorySettingsProps) {
                     </Field>
 
                     <p className="git-note">
-                        The token stays in this browser and is sent only with Pull, Push and
-                        Connect. Give it access to this repository only.
+                        The token is saved encrypted for your account only and is not shown again.
+                        Give it access to this repository only.
                     </p>
 
                     {form.error && <FormError alert>{form.error}</FormError>}

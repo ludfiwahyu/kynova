@@ -1,6 +1,6 @@
 import { createHmac, randomBytes } from 'node:crypto'
 import { lookup } from 'node:dns/promises'
-import { chmodSync, existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import type { IncomingMessage } from 'node:http'
 import path from 'node:path'
 
@@ -57,12 +57,13 @@ function writePrivate(file: string, content: string): void {
  * Makes target ids unguessable, so an id is no use without having had the connection details.
  * APP_SECRET from .env.local when set; otherwise a random one kept in the data folder.
  */
-function secret(): string {
+export function secret(): string {
     if (config.appSecret) {
         return config.appSecret
     }
 
     if (!existsSync(SECRET_FILE)) {
+        mkdirSync(config.dataDir, { recursive: true })
         writePrivate(SECRET_FILE, randomBytes(32).toString('hex'))
     }
 
