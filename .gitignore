@@ -8,3 +8,5 @@ graphify-out
 *.tsbuildinfo
 .env*
 !.env.example
+.claude
+.playwright-mcp
