@@ -3,7 +3,7 @@
 .presence {
     display: flex;
     align-items: center;
-    padding-left: 6px;
+    padding-left: 8px;
 }
 
 .presence .avatar {
@@ -99,4 +99,19 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
+}
+
+/* On a phone the label takes its own line, so the role keeps its full name beside the button. */
+@media (max-width: 480px) {
+    .invite > .row:first-of-type {
+        flex-wrap: wrap;
+    }
+
+    .invite > .row:first-of-type > .muted {
+        flex: 1 1 100%;
+    }
+
+    .invite > .row:first-of-type > :not(.muted, .grow) {
+        flex: none;
+    }
 }

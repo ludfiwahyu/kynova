@@ -215,6 +215,7 @@ export default tseslint.config(
             'dist/**',
             'dist-desktop/**',
             'release/**',
+            '.claude/**',
             'build/**',
             'data/**',
             'public/**',
