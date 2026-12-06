@@ -7,3 +7,5 @@ package-lock.json
 *.collection.json
 dist-desktop
 release
+.claude
+.playwright-mcp

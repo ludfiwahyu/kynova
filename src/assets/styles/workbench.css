@@ -112,7 +112,7 @@
 .doc-tab-main {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     min-width: 0;
     height: 100%;
     padding: 0 var(--space-1) 0 var(--space-3);
@@ -130,8 +130,8 @@
     display: grid;
     place-items: center;
     flex: none;
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
     margin-right: 2px;
     padding: 0;
     border: 0;
@@ -210,14 +210,34 @@
     padding: 0 var(--space-4);
 }
 
+/* A narrow work area (a phone, or the sidebar and a panel both open) puts the actions on a second row. */
+@container work-view (max-width: 560px) {
+    .item-header {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        height: auto;
+        min-height: 44px;
+        padding-block: var(--space-1);
+    }
+
+    .item-header > .breadcrumb {
+        flex: 1 1 8rem;
+    }
+
+    .item-header > .grow {
+        display: none;
+    }
+}
+
 .kind-badge {
     flex: none;
     padding: 1px 4px;
+    line-height: 16px;
     border: 1px solid var(--line);
     border-radius: 3px;
     color: var(--ink-2);
-    font-size: 0.5625rem;
-    font-weight: 700;
+    font-size: var(--text-2xs);
+    font-weight: 600;
     letter-spacing: 0.04em;
 }
 
@@ -238,6 +258,7 @@
     max-width: 200px;
     overflow: hidden;
     padding: 2px 4px;
+    line-height: 20px;
     border: 0;
     border-radius: var(--radius-sm);
     background: none;
@@ -292,6 +313,7 @@
     display: flex;
     flex: 1;
     flex-direction: column;
+    container: work-view / inline-size;
     min-height: 0;
 }
 
@@ -315,7 +337,7 @@
     align-items: stretch;
     flex: 1;
     min-width: 0;
-    height: 38px;
+    height: 40px;
     border: 1px solid var(--line);
     border-radius: var(--radius-sm);
     transition: border-color 120ms var(--ease-out);
@@ -354,7 +376,7 @@
 }
 
 .button.send-button {
-    height: 38px;
+    height: 40px;
     min-width: 96px;
     padding: 0 var(--space-6);
 }
@@ -388,6 +410,18 @@
 }
 
 /* Too narrow for two columns: stack them again, request first, until the editor widens. */
+/* On a phone the address gets the whole row, and Send sits under it. */
+@container http-editor (max-width: 480px) {
+    .url-bar {
+        flex-wrap: wrap;
+    }
+
+    .url-bar > .url-box,
+    .url-bar > .button.send-button {
+        flex: 1 1 100%;
+    }
+}
+
 @container http-editor (max-width: 600px) {
     .request-split:is([data-dock='left'], [data-dock='right']) {
         grid-template-rows: minmax(96px, 1fr) minmax(96px, 1fr);
@@ -419,6 +453,10 @@
 /* Side by side, a pane can be narrower than its tabs: they scroll sideways instead of being cut off. */
 .request-pane {
     container: request-pane / inline-size;
+}
+
+.response-pane {
+    container: response-pane / inline-size;
 }
 
 .request-pane > .tabs,
@@ -570,7 +608,7 @@
 .auth-label {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     min-height: var(--control-height);
     font-size: var(--text-md);
 }
@@ -603,7 +641,7 @@
 .auth-row-check {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
 }
 
 .auth-check {
@@ -721,7 +759,8 @@
     gap: var(--space-3);
 }
 
-@media (max-width: 760px) {
+/* The type stacks above its settings whenever the request pane is narrow, whatever the window is. */
+@container request-pane (max-width: 640px) {
     .auth-layout {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -753,7 +792,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2) var(--space-4);
-    min-height: 26px;
+    min-height: 28px;
 }
 
 .body-none {
@@ -779,7 +818,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 30px;
+    height: 32px;
     padding: 0 var(--space-2);
     border: 0;
     border-radius: var(--radius-sm);
@@ -838,6 +877,26 @@
     padding: 0 var(--space-4);
     font-size: var(--text-md);
     font-weight: 600;
+}
+
+/* In a narrow response pane the status, time and size take a second row instead of covering the tabs. */
+@container response-pane (max-width: 480px) {
+    .response-header:has(.response-meta) {
+        flex-wrap: wrap;
+        padding-bottom: var(--space-1);
+    }
+
+    .response-header .tabs {
+        flex: 1 1 100%;
+    }
+
+    .response-header .response-meta {
+        margin-left: var(--space-4);
+    }
+
+    .response-header > :last-child {
+        margin-left: auto;
+    }
 }
 
 .response-meta {
@@ -1057,22 +1116,58 @@
 
 .document-toolbar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-3);
+    gap: var(--space-1) var(--space-3);
     flex: none;
     padding-right: var(--space-4);
     border-bottom: 1px solid var(--line);
 }
 
+.document-toolbar > .tabs {
+    flex: none;
+}
+
 .document-counts {
     font-size: var(--text-sm);
+    white-space: nowrap;
+}
+
+/* Wrapped under the tabs, the counts and Export line up with them. */
+@media (max-width: 560px) {
+    .document-toolbar {
+        padding-bottom: var(--space-2);
+    }
+
+    .document-toolbar > .grow {
+        display: none;
+    }
+
+    .document-counts {
+        flex: 1;
+        padding-left: var(--space-4);
+    }
 }
 
 .document-body {
     flex: 1;
+    container: document-body / inline-size;
     min-height: 0;
     padding: var(--space-4);
     overflow-y: auto;
+}
+
+/* Same as the request pane: a narrow body drops the Description column. */
+@container document-body (max-width: 560px) {
+    .kv col:nth-child(4),
+    .kv tr > :nth-child(4) {
+        display: none;
+    }
+
+    .kv .kv-key,
+    .kv .kv-value {
+        width: auto;
+    }
 }
 
 .document-intro {
@@ -1178,12 +1273,12 @@
     border-radius: var(--radius-lg);
 }
 
-@media (max-width: 700px) {
+/* The phases go above the editor, which takes the rest, whenever its pane is narrow. */
+@container request-pane (max-width: 640px) {
     .scripts-editor {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    /* The phases above the editor, which takes the rest. */
     .scripts-editor:has(.code-area-fill) {
         grid-template-rows: auto minmax(0, 1fr);
     }
@@ -1191,7 +1286,19 @@
     .scripts-phases {
         display: flex;
     }
+}
 
+@container document-body (max-width: 640px) {
+    .scripts-editor {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .scripts-phases {
+        display: flex;
+    }
+}
+
+@media (max-width: 700px) {
     .response-meta dt {
         display: none;
     }
@@ -1248,7 +1355,7 @@
 }
 
 .button.newer-save-button {
-    height: 26px;
+    height: 28px;
     padding: 0 var(--space-2);
 }
 
@@ -1262,7 +1369,7 @@
 .save-status {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     padding: 0 var(--space-1);
     color: var(--ink-3);
     font-size: var(--text-sm);
@@ -1305,10 +1412,18 @@
     max-width: 200px;
 }
 
+/* On a phone the tabs need most of the strip, so the environment name gets a short, cut-off label. */
+@media (max-width: 520px) {
+    .environment-select {
+        max-width: 112px;
+    }
+}
+
 /* ── Workspace page ──────────────────────────────────────────────────── */
 
 .settings-page {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
     max-width: 720px;
     margin: 0 auto;
@@ -1317,6 +1432,7 @@
 
 .settings-section {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
     padding-bottom: var(--space-6);
     border-bottom: 1px solid var(--line);
@@ -1333,9 +1449,10 @@
 
 .settings-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-4);
+    gap: var(--space-2) var(--space-4);
 }
 
 .settings-label {
@@ -1396,7 +1513,7 @@
 .preview-top {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     padding: 0 10px;
     border-bottom: 1px solid var(--line);
     background: var(--rail);
@@ -1478,7 +1595,7 @@
 }
 
 .method-custom-field {
-    height: 30px;
+    height: 32px;
     padding: 0 var(--space-2);
     border: 1px solid transparent;
     border-radius: var(--radius-sm);

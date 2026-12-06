@@ -77,7 +77,7 @@
     align-items: center;
     gap: 2px;
     flex: none;
-    height: 30px;
+    height: 32px;
     padding-right: var(--space-2);
 }
 
@@ -97,9 +97,7 @@
     background: none;
     color: var(--ink);
     font-size: var(--text-xs);
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-weight: 600;
     cursor: pointer;
 }
 
@@ -142,7 +140,7 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     width: 100%;
     height: var(--row-height);
     padding: 0 var(--space-2) 0 calc(4px + var(--depth, 0) * 16px);
@@ -313,8 +311,8 @@ body:has(.tree-row:is([data-dragging='true'], [data-landed='true']))
 }
 
 .tree-actions .icon-button {
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
 }
 
 /* A vertical guide line under each open container, like a file tree. */

@@ -71,7 +71,7 @@
 .git-mark {
     width: 1ch;
     font-family: var(--font-code);
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .git-mark[data-type='added'] {
