@@ -1,6 +1,6 @@
 import { Delete, FilePlus2, Files, FolderPlus, Radio, Share, TextCursorInput } from 'lucide-react'
 
-import { MenuItem, MenuSeparator } from '@/components'
+import { MenuItem, MenuSeparator, MenuSub } from '@/components'
 import { useItemMenuItems } from '@/pages/collections/hooks/useItemMenuItems'
 import { MENU_ICON_SIZE } from '@/pages/collections/logic/config'
 import type { ItemMenuItemsProps } from '@/pages/collections/types'
@@ -38,12 +38,14 @@ export function ItemMenuItems({ item, canEdit, onRename }: ItemMenuItemsProps) {
             )}
 
             {menu.isCollection && (
-                <MenuItem
+                <MenuSub
+                    label="Export"
                     icon={<Share size={MENU_ICON_SIZE} />}
-                    onSelect={menu.exportFile}
                 >
-                    Export as v2.1
-                </MenuItem>
+                    <MenuItem onSelect={menu.exportKynova}>Kynova</MenuItem>
+                    <MenuItem onSelect={menu.exportPostman}>Postman</MenuItem>
+                    <MenuItem onSelect={menu.exportBruno}>Bruno</MenuItem>
+                </MenuSub>
             )}
 
             {canEdit && (

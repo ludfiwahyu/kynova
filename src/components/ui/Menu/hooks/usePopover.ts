@@ -78,7 +78,10 @@ export function usePopover({ anchor, align, onClose, minWidth, opener }: Popover
 
     useEffect(() => {
         function onPointerDown(event: PointerEvent) {
-            if (!ref.current?.contains(event.target as Node)) {
+            const target = event.target as Element
+
+            // A submenu renders outside this element and is still part of this menu.
+            if (!ref.current?.contains(target) && !target.closest?.('[data-submenu]')) {
                 close()
             }
         }

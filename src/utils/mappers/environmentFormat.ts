@@ -47,6 +47,18 @@ export function exportEnvironment(environment: Environment): string {
     )
 }
 
+/** The same file, marked as an environment the way Postman marks its own. */
+export function exportPostmanEnvironment(environment: Environment): string {
+    return JSON.stringify(
+        {
+            ...JSON.parse(exportEnvironment(environment)),
+            _postman_variable_scope: 'environment',
+        },
+        null,
+        2,
+    )
+}
+
 function toVariable(pair: Json): KeyValue {
     const row: KeyValue = {
         id: newId(),

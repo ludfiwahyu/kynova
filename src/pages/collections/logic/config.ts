@@ -29,7 +29,7 @@ export const MENU_ICON_SIZE = 14
 
 export const GLIDE_SECONDS = 0.18
 
-export const IMPORT_ACCEPT = '.json,application/json'
+export const IMPORT_ACCEPT = '.json,.yml,.yaml,.zip,application/json,application/zip'
 
 export const CHEVRON_ICON_SIZE = 14
 

@@ -1,6 +1,6 @@
 import { Download } from 'lucide-react'
 
-import { Button, KeyValueTable, Tabs, VariableContext } from '@/components'
+import { Button, KeyValueTable, Menu, MenuItem, Tabs, VariableContext } from '@/components'
 import { DescriptionEditor } from '@/pages/container/components/DescriptionEditor'
 import { useContainerView } from '@/pages/container/hooks/useContainerView'
 import { ICON_SIZE } from '@/pages/container/logic/config'
@@ -30,12 +30,22 @@ export function ContainerView({ item }: ContainerViewProps) {
                     <span className="muted document-counts">{view.countsLabel}</span>
 
                     {view.isCollection && (
-                        <Button
-                            icon={<Download size={ICON_SIZE} />}
-                            onClick={view.exportFile}
+                        <Menu
+                            align="end"
+                            label="Export format"
+                            trigger={(props) => (
+                                <Button
+                                    {...props}
+                                    icon={<Download size={ICON_SIZE} />}
+                                >
+                                    Export
+                                </Button>
+                            )}
                         >
-                            Export
-                        </Button>
+                            <MenuItem onSelect={view.exportKynova}>Kynova</MenuItem>
+                            <MenuItem onSelect={view.exportPostman}>Postman</MenuItem>
+                            <MenuItem onSelect={view.exportBruno}>Bruno</MenuItem>
+                        </Menu>
                     )}
                 </div>
 

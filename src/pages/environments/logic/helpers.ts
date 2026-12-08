@@ -1,6 +1,5 @@
 import { confirm } from '@/components'
 import { createEnvironment, deleteEnvironment, editNameSoon, openTab } from '@/stores'
-import { downloadText, exportEnvironment } from '@/utils'
 import type { Environment } from '#shared/types.ts'
 
 export function newEnvironment(): void {
@@ -24,11 +23,6 @@ export async function confirmDelete(environment: Environment) {
     if (confirmed) {
         deleteEnvironment(environment.id)
     }
-}
-
-/** Saves the environment as an environment file that the sidebar's import reads back. */
-export function downloadEnvironment(environment: Environment): void {
-    downloadText(`${environment.name}.environment.json`, exportEnvironment(environment))
 }
 
 export function sortedByName(environments: Record<string, Environment>): Environment[] {

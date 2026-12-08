@@ -2,6 +2,9 @@
 export const GAP = 4
 export const MARGIN = 8
 export const MAX_HEIGHT = 420
+/** How long a submenu stays after the pointer leaves it and its item. */
+export const SUBMENU_CLOSE_DELAY = 150
+export const SUBMENU_ICON_SIZE = 14
 
 export const ITEM_SELECTOR =
     '[role^="menuitem"]:not([aria-disabled="true"]), [role="option"]:not([aria-disabled="true"])'

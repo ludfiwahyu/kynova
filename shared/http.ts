@@ -103,6 +103,7 @@ export const HEADER = {
 // ===================================================================
 
 export const MIME = {
+    yaml: 'application/yaml',
     json: 'application/json',
     jsonUtf8: 'application/json; charset=utf-8',
     ndjson: 'application/x-ndjson; charset=utf-8',
