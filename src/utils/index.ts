@@ -27,7 +27,9 @@ export * from './markup/formatMarkup'
 // mappers
 export * from './mappers/contentTypes'
 export * from './mappers/environmentFormat'
+export * from './mappers/exportFiles'
 export * from './mappers/exportFormat'
+export * from './mappers/readImport'
 
 // repository
 export * from './repository/compare'

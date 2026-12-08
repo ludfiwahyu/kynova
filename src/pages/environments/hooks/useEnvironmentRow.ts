@@ -1,7 +1,7 @@
 import type { KeyboardEvent, MouseEvent } from 'react'
 
 import { useActiveEnvironment } from '@/hooks'
-import { confirmDelete, downloadEnvironment } from '@/pages/environments/logic/helpers'
+import { confirmDelete } from '@/pages/environments/logic/helpers'
 import {
     duplicateEnvironment,
     editNameSoon,
@@ -13,6 +13,7 @@ import {
     useUi,
     useWorkspaceId,
 } from '@/stores'
+import { downloadEnvironmentFile } from '@/utils'
 import type { Environment, TagColor } from '#shared/types.ts'
 
 export function useEnvironmentRow(environment: Environment) {
@@ -72,8 +73,16 @@ export function useEnvironmentRow(environment: Environment) {
         })
     }
 
-    function exportFile() {
-        downloadEnvironment(environment)
+    function exportKynova() {
+        void downloadEnvironmentFile(environment, 'kynova')
+    }
+
+    function exportPostman() {
+        void downloadEnvironmentFile(environment, 'postman')
+    }
+
+    function exportBruno() {
+        void downloadEnvironmentFile(environment, 'bruno')
     }
 
     function remove() {
@@ -104,7 +113,9 @@ export function useEnvironmentRow(environment: Environment) {
         setColor,
         rename,
         duplicate,
-        exportFile,
+        exportKynova,
+        exportPostman,
+        exportBruno,
         remove,
         handleKeyDown,
         stopClick,

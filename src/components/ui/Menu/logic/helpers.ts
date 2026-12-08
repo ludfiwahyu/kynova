@@ -26,6 +26,17 @@ export function placeMenu(anchor: Anchor, width: number, height: number, align: 
     }
 }
 
+/** Beside the item: to its right, or to its left when there is no room, inside the window. */
+export function placeSubmenu(item: Anchor, width: number, height: number) {
+    const right = item.right + GAP
+    const fitsRight = right + width <= innerWidth - MARGIN
+
+    return {
+        left: fitsRight ? right : Math.max(MARGIN, item.left - GAP - width),
+        top: Math.max(MARGIN, Math.min(item.top - GAP, innerHeight - MARGIN - height)),
+    }
+}
+
 export function focusItem(menu: HTMLElement, move: (index: number, count: number) => number): void {
     const items = [...menu.querySelectorAll<HTMLElement>(ITEM_SELECTOR)]
 

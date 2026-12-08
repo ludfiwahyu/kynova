@@ -20,7 +20,7 @@ import {
     useWorkspaceId,
     useWorkspaceSettings,
 } from '@/stores'
-import { childrenOf, importFile, nextOrder } from '@/utils'
+import { childrenOf, type ImportedFile, nextOrder, readImport } from '@/utils'
 import { MAX_NAME_LENGTH } from '#shared/limits.ts'
 import type { Item } from '#shared/types.ts'
 
@@ -69,7 +69,7 @@ export function useCollectionsView() {
         })
     }
 
-    /** Imports each file as a collection or an environment, whichever it is. */
+    /** Imports the collections and environments in each file. */
     async function importFiles(files: File[]) {
         if (files.length === 0) {
             return
@@ -79,59 +79,65 @@ export function useCollectionsView() {
         let order = nextOrder(items, null)
         let opened = false
 
-        for (const file of files) {
-            try {
-                const imported = importFile(await file.text(), order)
+        async function add(imported: ImportedFile) {
+            if (imported.kind === 'environment') {
+                saveEnvironment(imported.environment)
 
-                if (imported.kind === 'collection') {
-                    const [collection, ...rest] = imported.items
-                    const current = useWorkspace.getState().items
-                    const existing = sameCollection(current, collection)
-                    const answer = existing ? await askAboutSame(existing.name) : null
-
-                    if (answer === 'cancel') {
-                        continue
-                    }
-
-                    let added: Item = collection
-
-                    if (existing && answer === 'action') {
-                        // The old one goes to the Archive, so a replace can be undone.
-                        deleteItem(existing.id)
-                        added = {
-                            ...collection,
-                            order: existing.order,
-                            color: existing.kind === 'collection' ? existing.color : undefined,
-                        } as Item
-                    } else if (answer === 'alternative') {
-                        added = {
-                            ...collection,
-                            name: `${collection.name} Copy`.slice(0, MAX_NAME_LENGTH),
-                        }
-                    }
-
-                    saveItems([added, ...rest])
-                    expand(collection.id)
-                    order += 1
-
-                    if (!opened) {
-                        openTab({
-                            kind: 'item',
-                            id: collection.id,
-                        })
-                    }
-                } else {
-                    saveEnvironment(imported.environment)
-
-                    if (!opened) {
-                        openTab({
-                            kind: 'environment',
-                            id: imported.environment.id,
-                        })
-                    }
+                if (!opened) {
+                    openTab({
+                        kind: 'environment',
+                        id: imported.environment.id,
+                    })
+                    opened = true
                 }
 
+                return
+            }
+
+            const [collection, ...rest] = imported.items
+            const current = useWorkspace.getState().items
+            const existing = sameCollection(current, collection)
+            const answer = existing ? await askAboutSame(existing.name) : null
+
+            if (answer === 'cancel') {
+                return
+            }
+
+            let added: Item = collection
+
+            if (existing && answer === 'action') {
+                // The old one goes to the Archive, so a replace can be undone.
+                deleteItem(existing.id)
+                added = {
+                    ...collection,
+                    order: existing.order,
+                    color: existing.kind === 'collection' ? existing.color : undefined,
+                } as Item
+            } else if (answer === 'alternative') {
+                added = {
+                    ...collection,
+                    name: `${collection.name} Copy`.slice(0, MAX_NAME_LENGTH),
+                }
+            }
+
+            saveItems([added, ...rest])
+            expand(collection.id)
+            order += 1
+
+            if (!opened) {
+                openTab({
+                    kind: 'item',
+                    id: collection.id,
+                })
                 opened = true
+            }
+        }
+
+        for (const file of files) {
+            try {
+                for (const imported of await readImport(file, order)) {
+                    await add(imported)
+                }
             } catch (error) {
                 errors.push(`${file.name}: ${(error as Error).message}`)
             }

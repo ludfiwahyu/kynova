@@ -42,6 +42,12 @@ export interface MenuProps {
     children: ReactNode
 }
 
+export interface MenuSubProps {
+    label: string
+    icon?: ReactNode
+    children: ReactNode
+}
+
 export interface MenuItemProps {
     onSelect: () => void
     icon?: ReactNode

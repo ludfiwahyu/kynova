@@ -8,7 +8,7 @@ import {
     openTab,
     useWorkspace,
 } from '@/stores'
-import { downloadText, exportCollection } from '@/utils'
+import { downloadCollection } from '@/utils'
 import type { Item } from '#shared/types.ts'
 
 export function useItemMenuItems(item: Item) {
@@ -26,8 +26,16 @@ export function useItemMenuItems(item: Item) {
         addChild(item, createFolder)
     }
 
-    function exportFile() {
-        downloadText(`${item.name}.collection.json`, exportCollection(items, item.id))
+    function exportKynova() {
+        void downloadCollection(items, item.id, 'kynova')
+    }
+
+    function exportPostman() {
+        void downloadCollection(items, item.id, 'postman')
+    }
+
+    function exportBruno() {
+        void downloadCollection(items, item.id, 'bruno')
     }
 
     function duplicate() {
@@ -54,7 +62,9 @@ export function useItemMenuItems(item: Item) {
         addRequest,
         addSocket,
         addFolder,
-        exportFile,
+        exportKynova,
+        exportPostman,
+        exportBruno,
         duplicate,
         remove,
     }

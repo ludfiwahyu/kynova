@@ -71,7 +71,7 @@ In the browser next to a small Node server, or as a desktop app for macOS and Wi
 - **Collections, folders and requests:** drag to reorder or move, select several at once, duplicate, archive and restore; colour tags for collections and environments.
 - **Environments and variables:** `{{name}}` anywhere, with suggestions as you type `{{` and details on hover; dynamic variables such as `{{$guid}}`; a Variables side panel with the open request's variables and the active environment.
 - **Drafts and Save:** edits stay in your draft until ⌘/Ctrl + S; the last 10 saved versions per request can be opened and restored.
-- **Import and export:** Collection v2.1 JSON, round-tripped with key order kept, and environment files; import several files at once, or drop them on the sidebar.
+- **Import and export:** export for Kynova, for Postman (Collection v2.1 JSON, round-tripped with key order kept) or for Bruno (OpenCollection YAML), and environment files for both; import their files, including a zipped Bruno collection folder (not `.bru` files), several at once, or drop them on the sidebar.
 - **Code snippets:** cURL, HTTP, C (libcurl), C# (HttpClient, RestSharp), Dart (dio, http), Go, Java (OkHttp, Unirest), JavaScript (fetch, XHR), Node.js (Axios), PHP, Python (Requests) and Ruby, coloured in the editor.
 - **History:** requests you sent, grouped by day, kept in your browser.
 - **Tabs:** a preview tab for a single click, its own tab for anything opened on purpose; drag tabs to reorder, or drag sidebar rows onto the tab strip; middle click opens a row in the background.

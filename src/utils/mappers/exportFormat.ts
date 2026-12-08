@@ -21,6 +21,9 @@ import type {
 /** The schema name and id key that collection files carry. */
 export const COLLECTION_SCHEMA = 'collection/v2.1'
 export const COLLECTION_ID_KEY = '_collection_id'
+/** The id key and schema address the other app writes, and requires when it imports. */
+export const POSTMAN_ID_KEY = '_postman_id'
+const POSTMAN_SCHEMA = 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'
 const RAW_LANGUAGES: RawLanguage[] = ['json', 'text', 'xml', 'html', 'javascript']
 const SCRIPT_TYPE = 'text/javascript'
 
@@ -309,6 +312,21 @@ export function exportCollection(
     withOptional(exported, 'event', exportEvents(collection.scripts))
 
     return JSON.stringify(ordered(exported, order.collection), null, 2)
+}
+
+/** The same file, with the id key and schema address Postman checks for. */
+export function exportPostmanCollection(items: ItemsById, collectionId: string): string {
+    const data: Json = JSON.parse(exportCollection(items, collectionId))
+    const info = Object.entries(data.info).map(([key, value]) =>
+        key === COLLECTION_ID_KEY ? [POSTMAN_ID_KEY, value] : [key, value],
+    )
+
+    data.info = {
+        ...Object.fromEntries(info),
+        schema: POSTMAN_SCHEMA,
+    }
+
+    return JSON.stringify(data, null, 2)
 }
 
 // ── Import ───────────────────────────────────────────────────────────────
@@ -624,7 +642,9 @@ function mergeKeyOrder(order: string[] | undefined, keys: string[]): string[] {
 function readKeyOrder(data: Json): KeyOrder {
     const order: KeyOrder = {
         collection: Object.keys(data),
-        info: Object.keys(data.info),
+        info: Object.keys(data.info).map((key) =>
+            key === POSTMAN_ID_KEY ? COLLECTION_ID_KEY : key,
+        ),
     }
     const visit = (nodes: unknown) => {
         if (!Array.isArray(nodes)) {
@@ -672,8 +692,9 @@ export function importCollection(
         throw new Error('This file is not a Collection v2.1 export.')
     }
 
+    const sourceId = data.info[COLLECTION_ID_KEY] ?? data.info[POSTMAN_ID_KEY]
     const collection: CollectionItem = {
-        id: idFor({ id: data.info[COLLECTION_ID_KEY] }, ''),
+        id: idFor({ id: sourceId }, ''),
         kind: 'collection',
         parentId: null,
         name: data.info.name,
@@ -686,8 +707,8 @@ export function importCollection(
         collection.variables = variables
     }
 
-    if (typeof data.info[COLLECTION_ID_KEY] === 'string') {
-        collection.sourceId = data.info[COLLECTION_ID_KEY]
+    if (typeof sourceId === 'string') {
+        collection.sourceId = sourceId
     }
 
     collection.keyOrder = readKeyOrder(data)

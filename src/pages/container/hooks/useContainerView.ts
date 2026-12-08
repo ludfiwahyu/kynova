@@ -5,7 +5,7 @@ import { countContents, plural } from '@/pages/container/logic/helpers'
 import { toContainerTabs } from '@/pages/container/logic/mappers'
 import type { Section } from '@/pages/container/types'
 import { keepTab, saveItem, useCanEdit, useWorkspace } from '@/stores'
-import { downloadText, exportCollection } from '@/utils'
+import { downloadCollection } from '@/utils'
 import type { CollectionItem, FolderItem, Item, KeyValue, Scripts } from '#shared/types.ts'
 
 export function useContainerView(item: CollectionItem | FolderItem) {
@@ -45,8 +45,16 @@ export function useContainerView(item: CollectionItem | FolderItem) {
         save({ scripts })
     }
 
-    function exportFile() {
-        downloadText(`${item.name}.collection.json`, exportCollection(items, item.id))
+    function exportKynova() {
+        void downloadCollection(items, item.id, 'kynova')
+    }
+
+    function exportPostman() {
+        void downloadCollection(items, item.id, 'postman')
+    }
+
+    function exportBruno() {
+        void downloadCollection(items, item.id, 'bruno')
     }
 
     function keepOpen() {
@@ -71,7 +79,9 @@ export function useContainerView(item: CollectionItem | FolderItem) {
         changeDescription,
         changeVariables,
         changeScripts,
-        exportFile,
+        exportKynova,
+        exportPostman,
+        exportBruno,
         keepOpen,
     }
 }
