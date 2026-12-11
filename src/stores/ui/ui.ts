@@ -8,7 +8,7 @@ import type { HttpMethod } from '#shared/types.ts'
 
 const MAX_HISTORY = 200
 
-export type SidebarView = 'collections' | 'environments' | 'history' | 'git'
+export type SidebarView = 'collections' | 'environments' | 'history' | 'git' | 'project'
 export type RightPanel = 'docs' | 'comments' | 'code' | 'variables'
 export type SidebarSection = 'collections' | 'environments' | 'archive'
 export type SettingsSection = 'general' | 'editor' | 'themes' | 'shortcuts' | 'account' | 'about'

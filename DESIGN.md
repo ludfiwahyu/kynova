@@ -236,12 +236,13 @@ Spacing follows a 4px scale. Work areas have 16px side gutters.
 
 ## Motion
 
-Motion (`motion/mini`) does the animations, all short and from `@/utils/motion.ts`: things fade and settle a few pixels into place with the app's ease-out curve; nothing moves when the system asks for reduced motion.
+GSAP does the animations, all short and from `src/utils/browser/motion.ts`: things fade and settle a few pixels into place, decelerating gently (`power3.out`); panels moved to another side ease both ways (`power3.inOut`); exits are faster than entrances. Nothing moves when the system asks for reduced motion.
 
-- **Menus and lists** (every Popover): fade in dropping 3px into place (140ms), fade out on close (100ms).
+- **Menus and lists** (every Popover): fade in dropping 3px into place (200ms), fade out on close (140ms).
 - **Dialogs**: fade in and out, opacity only; a transform would move the popovers inside them. Settings fades in and closes at once, so a quick ⌘, never lands on a closing dialog.
-- **Panels**: the right panel slides in 12px from the right; the Console and Issues panel rises 10px (200ms).
-- **Tab contents and new responses**: a 140 to 180ms fade.
+- **Panels**: the right panel slides in 16px from the right (400ms); the Console and Issues panel rises 10px (300ms).
+- **Tab contents and new responses**: a 260 to 320ms fade.
+- **Waiting**: a thin line under the response while it arrives, and under Fetch while it runs; it sweeps when the size is not known.
 
 ## Elevation & Depth
 

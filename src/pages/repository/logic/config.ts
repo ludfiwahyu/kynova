@@ -36,6 +36,7 @@ export const HIDDEN_FIELDS = [
     'sourceId',
 ]
 
-export const NOTHING = '(not there)'
-
 export const NO_MERGE = ''
+
+/** The diff editor is read-only. */
+export const ignoreChange = () => {}

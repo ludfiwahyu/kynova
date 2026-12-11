@@ -9,6 +9,7 @@ import { handleApi, isAllowedHost } from './http/router.ts'
 import { serveStatic } from './http/static.ts'
 import { authRoutes } from './routes/auth.ts'
 import { databaseRoutes } from './routes/database.ts'
+import { projectRoutes } from './routes/project.ts'
 import { repositoryRoutes } from './routes/repository.ts'
 import { sendRoutes } from './routes/send.ts'
 import { workspaceRoutes } from './routes/workspaces.ts'
@@ -21,6 +22,7 @@ const routes = [
     ...databaseRoutes,
     ...workspaceRoutes,
     ...repositoryRoutes,
+    ...projectRoutes,
     ...sendRoutes,
 ]
 const PURGE_INTERVAL_MS = 60 * 60 * 1000

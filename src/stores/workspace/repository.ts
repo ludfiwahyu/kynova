@@ -215,7 +215,9 @@ export function pullRepository(): Promise<boolean> {
                 await adopt(id, await repositoryApi.synced(id, state.head))
             }
 
-            return `${note}Already up to date.`
+            if (differences(comparison).length === 0) {
+                return `${note}Already up to date.`
+            }
         }
 
         useRepository.setState({
@@ -231,6 +233,22 @@ export function pullRepository(): Promise<boolean> {
 
         return note || undefined
     })
+}
+
+/** What only the workspace changed and the repository has too, so its version can still be taken. */
+export function differences(comparison: Comparison): Change[] {
+    return comparison.outgoing.filter((change) => change.type !== 'added')
+}
+
+/** Puts the chosen changes back as the repository has them. */
+export function discardChanges(keys: string[]): void {
+    const { base, head } = useRepository.getState()
+    const { outgoing } = compare(base, workspaceSnapshot(head.paths), head)
+
+    applyIncoming(
+        outgoing.filter((change) => keys.includes(change.key)),
+        base,
+    )
 }
 
 export function previewMerge(branch: string): Promise<boolean> {
@@ -276,14 +294,18 @@ export function applyPreview(
 
         const { comparison, theirs } = preview
         const chosen = (change: Change) => resolutions[change.key] ?? 'mine'
+        const asked = [
+            ...comparison.conflicts,
+            ...(preview.kind === 'pull' ? differences(comparison) : []),
+        ]
         const taken = [
             ...comparison.incoming,
-            ...comparison.conflicts.filter((change) => chosen(change) === 'theirs'),
+            ...asked.filter((change) => chosen(change) === 'theirs'),
         ]
 
         names.forEach(([same, answer]) => settleSameName(same, answer))
         applyIncoming(taken, theirs)
-        comparison.conflicts
+        asked
             .filter((change) => chosen(change) === 'both')
             .forEach((change) => addBeside(change, theirs))
 

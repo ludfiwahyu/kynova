@@ -12,5 +12,5 @@ export const GAP = 6
 
 export const FADE_IN = {
     y: -2,
-    duration: 0.12,
+    duration: 0.16,
 }

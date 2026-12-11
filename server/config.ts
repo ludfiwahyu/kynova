@@ -58,6 +58,12 @@ export const config = {
      */
     allowPrivateTargets: isLoopback || process.env.ALLOW_PRIVATE_TARGETS === '1',
 
+    /**
+     * Scanning a project reads folders on this machine, which is the point on your own
+     * computer and a hole on a shared server. Allowed on a loopback bind, unless enabled.
+     */
+    allowProjectScan: isLoopback || process.env.ALLOW_PROJECT_SCAN === '1',
+
     sessionTtlMs: 30 * 24 * 60 * 60 * 1000,
     inviteTtlMs: 7 * 24 * 60 * 60 * 1000,
     maxJsonBytes: 5 * MB,

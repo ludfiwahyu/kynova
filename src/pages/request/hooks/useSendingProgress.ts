@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
-import { MAX_PROGRESS_PERCENT, PROGRESS_TICK_MS } from '@/pages/request/logic/config'
+import { PROGRESS_TICK_MS } from '@/constants'
+import { MAX_PROGRESS_PERCENT } from '@/pages/request/logic/config'
 import type { SendingProgressProps } from '@/pages/request/types'
 import { formatBytes, formatDuration } from '@/utils'
 
@@ -33,6 +34,5 @@ export function useSendingProgress({ startedAt, progress }: SendingProgressProps
     return {
         percent,
         label,
-        barStyle: { width: `${percent}%` },
     }
 }

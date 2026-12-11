@@ -1,7 +1,10 @@
+import { Undo2 } from 'lucide-react'
+
 import { Button, Input } from '@/components'
+import { ICON_SIZE } from '@/pages/repository/logic/config'
 import type { ChangeRowsProps } from '@/pages/repository/types'
 
-export function ChangeRows({ rows, disabled, onToggle, onOpen }: ChangeRowsProps) {
+export function ChangeRows({ rows, disabled, onToggle, onOpen, onDiscard }: ChangeRowsProps) {
     return (
         <ul className="git-list">
             {rows.map((row) => (
@@ -33,6 +36,15 @@ export function ChangeRows({ rows, disabled, onToggle, onOpen }: ChangeRowsProps
                     >
                         {row.label}
                     </Button>
+
+                    <Button
+                        variant="icon"
+                        title="Discard changes"
+                        aria-label={`Discard changes to ${row.label}`}
+                        disabled={disabled}
+                        icon={<Undo2 size={ICON_SIZE} />}
+                        onClick={() => onDiscard(row)}
+                    />
                 </li>
             ))}
         </ul>

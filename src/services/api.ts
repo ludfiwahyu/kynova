@@ -1,6 +1,7 @@
 import { API_SERVICES } from '@/constants'
 import { HEADER, MIME } from '#shared/http.ts'
 import { STATUS } from '#shared/http.ts'
+import type { ProjectFileChanges, ProjectLink, ProjectOptions } from '#shared/project.ts'
 import type {
     RepositoryAuth,
     RepositoryFileChanges,
@@ -10,6 +11,7 @@ import type {
     RepositoryPull,
     RepositoryState,
 } from '#shared/repository.ts'
+import type { ScannedRoute, ScanResult } from '#shared/scan.ts'
 import type {
     AssignableRole,
     InvitePreview,
@@ -201,6 +203,49 @@ export const repositoryApi = {
         repository<RepositoryMergeSource>('POST', id, 'merge', { branch }),
 }
 
+const project = <T = ProjectLink>(
+    method: string,
+    workspaceId: string,
+    linkId = '',
+    action = '',
+    body?: unknown,
+) => call<T>(method, API_SERVICES.projects(workspaceId, linkId, action), body)
+
+export const projectApi = {
+    list: (id: string) => project<ProjectLink[]>('GET', id),
+    link: (
+        id: string,
+        input: {
+            folder: string
+            collectionId: string
+            options: ProjectOptions
+            lastScan: ScannedRoute[]
+        },
+    ) => project('POST', id, '', '', input),
+    update: (
+        id: string,
+        linkId: string,
+        change: {
+            options?: ProjectOptions
+            lastScan?: ScannedRoute[]
+        },
+    ) => project('PATCH', id, linkId, '', change),
+    unlink: (id: string, linkId: string) => project<void>('DELETE', id, linkId),
+    scan: (id: string, linkId: string) => project<ScanResult>('POST', id, linkId, 'scan', {}),
+    files: (id: string, linkId: string) =>
+        project<Record<string, string>>('GET', id, linkId, 'files'),
+    write: (
+        id: string,
+        linkId: string,
+        changes: ProjectFileChanges,
+        base: Record<string, string>,
+    ) =>
+        project('POST', id, linkId, 'files', {
+            changes,
+            base,
+        }),
+}
+
 export const api = {
     me: () => call<Session>('GET', API_SERVICES.me),
     register: (email: string, name: string, password: string) =>
@@ -230,6 +275,9 @@ export const api = {
         call<{ token: string }>('POST', API_SERVICES.invites(workspaceId), { role }),
     previewInvite: (token: string) => call<InvitePreview>('GET', API_SERVICES.invite(token)),
     acceptInvite: (token: string) => call<Workspace>('POST', API_SERVICES.acceptInvite(token)),
+
+    scanProject: (workspaceId: string, path: string) =>
+        call<ScanResult>('POST', API_SERVICES.scan(workspaceId), { path }),
 
     send: (request: SendRequest) => call<SendResponse>('POST', API_SERVICES.send, request),
     sendWithProgress,

@@ -27,7 +27,7 @@ export const ACTIONS_ICON_SIZE = 15
 
 export const MENU_ICON_SIZE = 14
 
-export const GLIDE_SECONDS = 0.18
+export const GLIDE_SECONDS = 0.28
 
 export const IMPORT_ACCEPT = '.json,.yml,.yaml,.zip,application/json,application/zip'
 
@@ -35,7 +35,7 @@ export const CHEVRON_ICON_SIZE = 14
 
 export const GROUP_ENTER = {
     y: -4,
-    duration: 0.16,
+    duration: 0.24,
 }
 
 export const EMPTY_NOTE_BASE_PADDING = 30

@@ -1,6 +1,7 @@
 import {
     BookOpen,
     Braces,
+    FolderCode,
     GitBranch,
     History,
     LibraryBig,
@@ -35,6 +36,11 @@ export const SIDEBAR_VIEWS: {
         id: 'git',
         label: 'Source Control',
         icon: GitBranch,
+    },
+    {
+        id: 'project',
+        label: 'Project',
+        icon: FolderCode,
     },
 ]
 
@@ -110,18 +116,18 @@ export const CLOSE_PANEL_ICON_SIZE = 15
 
 export const PANEL_ENTER = {
     x: 16,
-    duration: 0.32,
+    duration: 0.4,
 }
 
 /** The contents of a newly chosen tab settle in from just below. */
 export const TAB_SWITCH = {
     y: 6,
-    duration: 0.26,
+    duration: 0.32,
 }
 
 export const TAB_ENTER = {
     y: -4,
-    duration: 0.18,
+    duration: 0.24,
 }
 
 export const TAB_LEAVE = { y: -4 }
@@ -159,7 +165,7 @@ export const CONSOLE_FILTERS = [
 
 export const PANEL_RISE = {
     y: 10,
-    duration: 0.2,
+    duration: 0.3,
 }
 
 export const AT_BOTTOM_PX = 24

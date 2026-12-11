@@ -143,12 +143,23 @@ function writeEnvironment(theirs: Snapshot, id: string): void {
     )
 }
 
+/** The folders and collection above `item` that the workspace no longer has. */
+function missingParents(theirs: Snapshot, item: Item): Item[] {
+    const parent = theirs.items[item.parentId ?? '']
+
+    return parent && !useWorkspace.getState().items[parent.id]
+        ? [parent, ...missingParents(theirs, parent)]
+        : []
+}
+
 /** Takes the repository's version of the chosen changes. Deleted items go to the Archive. */
 export function applyIncoming(changes: Change[], theirs: Snapshot): void {
     const itemChanges = changes.filter((change) => change.entity === 'item')
-    const written = itemChanges
-        .flatMap((change) => theirs.items[change.id] ?? [])
-        .sort((a, b) => depth(theirs.items, a) - depth(theirs.items, b))
+    const chosen = itemChanges.flatMap((change) => theirs.items[change.id] ?? [])
+    const parents = chosen.flatMap((item) => missingParents(theirs, item))
+    const written = [...new Set([...chosen, ...parents])].sort(
+        (a, b) => depth(theirs.items, a) - depth(theirs.items, b),
+    )
 
     written.forEach(writeItem)
 

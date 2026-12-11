@@ -27,27 +27,29 @@ export function PullDialog() {
                     ))}
                 </ul>
 
-                {pull.conflicts.length > 0 && (
-                    <h3 className="git-heading">Changed both here and in the repository</h3>
-                )}
+                {pull.groups.map((group) => (
+                    <section key={group.title}>
+                        <h3 className="git-heading">{group.title}</h3>
 
-                <ul className="git-list">
-                    {pull.conflicts.map((change) => (
-                        <li
-                            className="git-row"
-                            key={change.key}
-                        >
-                            <span className="git-name truncate">{change.name}</span>
+                        <ul className="git-list">
+                            {group.rows.map((change) => (
+                                <li
+                                    className="git-row"
+                                    key={change.key}
+                                >
+                                    <span className="git-name truncate">{change.name}</span>
 
-                            <Select
-                                label={change.label}
-                                value={change.value}
-                                options={change.options}
-                                onChange={(value) => pull.resolve(change.key, value)}
-                            />
-                        </li>
-                    ))}
-                </ul>
+                                    <Select
+                                        label={change.label}
+                                        value={change.value}
+                                        options={change.options}
+                                        onChange={(value) => pull.resolve(change.key, value)}
+                                    />
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                ))}
 
                 {pull.hasNothing && <p className="muted">There are no changes to bring in.</p>}
             </div>

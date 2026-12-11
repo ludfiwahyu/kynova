@@ -317,11 +317,9 @@ export const AUTO_CLOSING = {
     on: 'languageDefined',
 } as const
 
-export const PROGRESS_TICK_MS = 100
-
 export const MAX_PROGRESS_PERCENT = 99
 
-export const RESPONSE_ENTER_SECONDS = 0.18
+export const RESPONSE_ENTER_SECONDS = 0.26
 
 export const EMPTY_ICON_SIZE = 28
 

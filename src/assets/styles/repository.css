@@ -86,24 +86,14 @@
     color: var(--danger);
 }
 
-.git-diff {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: var(--space-3);
-}
-
-.git-diff pre {
-    max-height: 50vh;
-    margin: var(--space-1) 0 0;
-    padding: var(--space-2);
-    overflow: auto;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    font-family: var(--font-code);
-    font-size: var(--text-xs);
-}
-
 .git-preview {
     max-height: 50vh;
     overflow-y: auto;
+}
+
+.git-diff {
+    display: flex;
+    flex-direction: column;
+    height: 60vh;
+    min-width: 0;
 }

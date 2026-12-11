@@ -3,6 +3,7 @@ import { ArrowDownToLine, ArrowUpFromLine, GitPullRequest, Plus, RefreshCw } fro
 import {
     Button,
     EmptyState,
+    FetchingProgress,
     FormError,
     Input,
     NameDialog,
@@ -80,6 +81,8 @@ export function SourceControlView() {
                         </Button>
                     </div>
 
+                    {git.isFetching && <FetchingProgress label="Fetching from the server" />}
+
                     {git.error && <FormError alert>{git.error}</FormError>}
                     {git.message && (
                         <p
@@ -102,6 +105,7 @@ export function SourceControlView() {
                             disabled={!git.canWrite}
                             onToggle={git.toggle}
                             onOpen={git.openDiff}
+                            onDiscard={git.discard}
                         />
                     )}
 

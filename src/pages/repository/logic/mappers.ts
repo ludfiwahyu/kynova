@@ -1,6 +1,7 @@
-import { CHANGE_MARK, HIDDEN_FIELDS, NOTHING } from '@/pages/repository/logic/config'
+import { CHANGE_MARK, HIDDEN_FIELDS } from '@/pages/repository/logic/config'
 import type { ChangeRow, CommitRow, DiffText } from '@/pages/repository/types'
 import { type Change, rootCollection, type Snapshot } from '@/utils'
+import { lineDiff } from '@/utils/repository/lineDiff'
 import type { RepositoryCommit } from '#shared/repository.ts'
 
 /** The collection a change belongs to, when the repository does not have that collection yet. */
@@ -64,26 +65,46 @@ export function toCommitRows(log: RepositoryCommit[]): CommitRow[] {
     }))
 }
 
+/** A document as indented `key: value` lines, so a body or a script reads line by line. */
+function docLines(value: object, indent = ''): string[] {
+    const entries = Array.isArray(value)
+        ? value.map((entry): [string, unknown] => ['-', entry])
+        : Object.entries(value)
+              .filter(([field, entry]) => !HIDDEN_FIELDS.includes(field) && entry !== undefined)
+              .sort(([a], [b]) => a.localeCompare(b))
+              .map(([field, entry]): [string, unknown] => [`${field}:`, entry])
+
+    return entries.flatMap(([label, entry]) => {
+        const inner = `${indent}  `
+
+        if (entry && typeof entry === 'object' && Object.keys(entry).length > 0) {
+            return [`${indent}${label}`, ...docLines(entry, inner)]
+        }
+
+        if (typeof entry === 'string' && entry.includes('\n')) {
+            return [`${indent}${label} |`, ...entry.split('\n').map((line) => inner + line)]
+        }
+
+        const text = typeof entry === 'string' ? entry : JSON.stringify(entry)
+
+        return [`${indent}${label} ${text}`]
+    })
+}
+
 function docText(snapshot: Snapshot, key: string): string {
     const [entity, ...rest] = key.split(':')
     const id = rest.join(':')
     const doc = entity === 'item' ? snapshot.items[id] : snapshot.environments[id]
 
-    if (!doc) {
-        return NOTHING
-    }
-
-    return JSON.stringify(
-        doc,
-        (field, value) => (HIDDEN_FIELDS.includes(field) ? undefined : value),
-        2,
-    )
+    return doc ? docLines(doc).join('\n') : ''
 }
 
 export function toDiff(row: ChangeRow, before: Snapshot, after: Snapshot): DiffText {
+    const lines = lineDiff(docText(before, row.keys[0]), docText(after, row.keys[0]))
+
     return {
         title: row.label,
-        before: docText(before, row.keys[0]),
-        after: docText(after, row.keys[0]),
+        text: lines.map((line) => line.text).join('\n'),
+        marks: lines.map((line) => line.kind),
     }
 }

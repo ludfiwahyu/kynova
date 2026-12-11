@@ -1,3 +1,4 @@
+import type { LineMark } from '@/components'
 import type { ChangeType } from '@/utils'
 
 export interface ChangeRow {
@@ -18,8 +19,9 @@ export interface CommitRow {
 
 export interface DiffText {
     title: string
-    before: string
-    after: string
+    text: string
+    /** One per line of `text`. */
+    marks: LineMark[]
 }
 
 export interface ChangeRowsProps {
@@ -27,6 +29,7 @@ export interface ChangeRowsProps {
     disabled: boolean
     onToggle: (row: ChangeRow) => void
     onOpen: (row: ChangeRow) => void
+    onDiscard: (row: ChangeRow) => void
 }
 
 export interface DiffDialogProps {

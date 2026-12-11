@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 
 import { db, type Queryable } from '#server/database/index.ts'
+import type { ProjectLink } from '#shared/project.ts'
 import type { RepositoryLink } from '#shared/repository.ts'
 import type {
     ArchiveEntry,
@@ -43,7 +44,11 @@ const REPOSITORY = 'repository'
 /** Each member's git username and sealed token, by user id; never synced. */
 const REPOSITORY_AUTH = 'repositoryAuth'
 
-type StoredEntity = Entity | typeof VERSIONS | typeof REPOSITORY | typeof REPOSITORY_AUTH
+/** Backend projects linked to collections, by link id; never synced. */
+const PROJECTS = 'projects'
+
+type StoredEntity =
+    Entity | typeof VERSIONS | typeof REPOSITORY | typeof REPOSITORY_AUTH | typeof PROJECTS
 
 /** Reads and writes one workspace's documents, through `query` (the database or a transaction). */
 function workspaceDocs(query: Queryable, workspaceId: string) {
@@ -154,6 +159,25 @@ export async function saveRepositoryAuthDoc(
     auth: StoredRepositoryAuth,
 ): Promise<void> {
     await workspaceDocs(db, workspaceId).save(REPOSITORY_AUTH, auth)
+}
+
+export async function loadProjectLinks(workspaceId: string): Promise<ProjectLink[]> {
+    const rows = await db.all<{ data: string }>(
+        'SELECT data FROM docs WHERE workspace_id = ? AND entity = ?',
+        [workspaceId, PROJECTS],
+    )
+
+    return rows
+        .map((row) => JSON.parse(row.data) as ProjectLink)
+        .sort((a, b) => a.linkedAt - b.linkedAt)
+}
+
+export async function saveProjectLink(workspaceId: string, link: ProjectLink): Promise<void> {
+    await workspaceDocs(db, workspaceId).save(PROJECTS, link)
+}
+
+export async function removeProjectLink(workspaceId: string, id: string): Promise<void> {
+    await workspaceDocs(db, workspaceId).remove(PROJECTS, id)
 }
 
 /** One stored document, or null when it is gone. */
