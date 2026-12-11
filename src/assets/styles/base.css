@@ -536,7 +536,18 @@ input[type='checkbox'] {
     color: var(--danger);
 }
 
-/* A line switched off with // (⌘/): muted as a whole, over key, value, variable and bracket colours. */
+/* A diff's lines, as VS Code paints them. */
+.code-area .cm-line[data-diff='added'] {
+    background: color-mix(in srgb, var(--ok) 18%, transparent);
+}
+.code-area .cm-line[data-diff='removed'] {
+    background: color-mix(in srgb, var(--danger) 18%, transparent);
+}
+
+/* A line switched off with // (⌘/): muted as a whole, over key, value, variable and bracket colours.
+   A comment after a value looks the same. */
+.code-area .cm-trailing-comment,
+.code-area .cm-trailing-comment *,
 .code-area .cm-line[data-off],
 .code-area .cm-line[data-off] * {
     color: var(--syn-comment);
@@ -1421,6 +1432,10 @@ body[data-docking] * {
     background: var(--raised);
     color: var(--ink);
     box-shadow: var(--shadow-pop);
+}
+
+.dialog[data-wide] {
+    width: min(960px, calc(100vw - 32px));
 }
 
 .dialog::backdrop {

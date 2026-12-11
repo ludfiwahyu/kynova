@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 import type { ConnectionTab } from '@/layouts/Workbench/types'
 import { databaseSummary } from '@/pages/database'
-import { loadRepository, useDatabase, useRepository, useWorkspaceId } from '@/stores'
+import { loadProjects, loadRepository, useDatabase, useRepository, useWorkspaceId } from '@/stores'
 
 export function useConnectionButton() {
     const current = useDatabase((state) => state.current)
@@ -14,6 +14,7 @@ export function useConnectionButton() {
     useEffect(() => {
         if (workspaceId) {
             void loadRepository(workspaceId)
+            void loadProjects(workspaceId)
         }
     }, [workspaceId])
 

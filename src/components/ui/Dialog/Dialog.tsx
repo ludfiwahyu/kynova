@@ -7,13 +7,14 @@ import type { DialogProps } from '@/components/ui/Dialog/types'
 import { WindowButtons } from '@/components/ui/WindowButtons/WindowButtons'
 
 export function Dialog(props: DialogProps) {
-    const { title, children } = props
+    const { title, children, wide } = props
     const dialog = useDialog(props)
 
     return (
         <dialog
             ref={dialog.ref}
             className="dialog"
+            data-wide={wide}
             aria-labelledby={dialog.titleId}
             onCancel={dialog.handleCancel}
             onClick={dialog.handleClick}

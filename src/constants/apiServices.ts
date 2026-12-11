@@ -16,6 +16,11 @@ export const API_SERVICES = {
     repository: (workspaceId: string, action = '') =>
         `/api/workspaces/${workspaceId}/repository${action ? `/${action}` : ''}`,
 
+    /** Lists the endpoints in a project folder on the server's machine. */
+    scan: (workspaceId: string) => `/api/workspaces/${workspaceId}/scan`,
+    projects: (workspaceId: string, linkId = '', action = '') =>
+        `/api/workspaces/${workspaceId}/projects${linkId ? `/${linkId}` : ''}${action ? `/${action}` : ''}`,
+
     send: '/api/send',
     /** The same, answered line by line with how much of the response has arrived. */
     sendStream: '/api/send/stream',

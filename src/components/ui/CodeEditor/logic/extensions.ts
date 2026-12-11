@@ -14,7 +14,7 @@ import {
 import {
     Decoration,
     type DecorationSet,
-    type EditorView,
+    EditorView,
     keymap,
     MatchDecorator,
     ViewPlugin,
@@ -31,7 +31,7 @@ import {
     snippetLanguage,
 } from '@/components/ui/CodeEditor/logic/snippetLanguages'
 import { bracketFolding, indentFolding } from '@/components/ui/CodeEditor/logic/vscodeEditing'
-import type { CodeLanguage, EditingPreferences } from '@/components/ui/CodeEditor/types'
+import type { CodeLanguage, EditingPreferences, LineMark } from '@/components/ui/CodeEditor/types'
 import { highlightStyled, tokenKind, type Variables } from '@/utils'
 
 /** Indentation by brackets, for text without a grammar (and JSON written without quotes). */
@@ -304,10 +304,53 @@ const commentLines = ViewPlugin.fromClass(
 
 const toggleLines = lineToggle(false)
 
+/** A comment after something else on its line, skipping any `//` inside a string. */
+const TRAILING_COMMENT =
+    /^((?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^"'/]|\/(?!\/))*[\s,{}[\]"'])\/\//
+
+const trailingComments = new MatchDecorator({
+    regexp: /^.*\/\/.*$/g,
+    decorate: (add, from, to, match) => {
+        const before = TRAILING_COMMENT.exec(match[0])?.[1]
+
+        if (before?.trim()) {
+            add(from + before.length, to, Decoration.mark({ class: 'cm-trailing-comment' }))
+        }
+    },
+})
+
+/** Mutes comments after values in JSON, which its grammar does not know. */
+const trailingCommentColours = ViewPlugin.define(
+    (view) => ({
+        decorations: trailingComments.createDeco(view),
+        update(update: ViewUpdate) {
+            this.decorations = trailingComments.updateDeco(update, this.decorations)
+        },
+    }),
+    { decorations: (plugin) => plugin.decorations },
+)
+
+/** Colours the lines of a diff. */
+export function lineMarkExtension(marks: LineMark[]): Extension {
+    return EditorView.decorations.compute(['doc'], (state) => {
+        const builder = new RangeSetBuilder<Decoration>()
+
+        marks.slice(0, state.doc.lines).forEach((mark, index) => {
+            if (mark !== 'same') {
+                const { from } = state.doc.line(index + 1)
+
+                builder.add(from, from, Decoration.line({ attributes: { 'data-diff': mark } }))
+            }
+        })
+
+        return builder.finish()
+    })
+}
+
 export function languageExtension(language: CodeLanguage): Extension {
     // Bracket rules for JSON too: the grammar indents half-typed JSON to the margin, VS Code keeps the line's indent.
     if (language === 'json') {
-        return [json(), bracketIndent, commentLines, toggleLines]
+        return [json(), bracketIndent, commentLines, trailingCommentColours, toggleLines]
     }
 
     if (language === 'jsonLoose') {
@@ -317,6 +360,7 @@ export function languageExtension(language: CodeLanguage): Extension {
             looseJsonColours,
             bracketFolding,
             commentLines,
+            trailingCommentColours,
             toggleLines,
         ]
     }

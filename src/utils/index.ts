@@ -31,6 +31,12 @@ export * from './mappers/exportFiles'
 export * from './mappers/exportFormat'
 export * from './mappers/readImport'
 
+// project
+export * from './project/build'
+export * from './project/docsSync'
+export * from './project/fetchPlan'
+export * from './project/generate'
+
 // repository
 export * from './repository/compare'
 export * from './repository/pullRequest'

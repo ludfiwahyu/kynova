@@ -30,7 +30,7 @@ export const ROW_IDLE = 'hover:bg-hover'
 
 export const FADE_IN = {
     y: -3,
-    duration: 0.14,
+    duration: 0.2,
 }
 
 export const SCOPE_NAME = {

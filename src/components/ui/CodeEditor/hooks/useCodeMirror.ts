@@ -19,6 +19,7 @@ import {
     editingRules,
     editorKeymap,
     languageExtension,
+    lineMarkExtension,
     tabKeymap,
     variableMarks,
 } from '@/components/ui/CodeEditor/logic/extensions'
@@ -41,6 +42,7 @@ type Options = Pick<
     | 'placeholder'
     | 'language'
     | 'variables'
+    | 'lineMarks'
     | 'onBlur'
 >
 
@@ -70,6 +72,7 @@ export function useCodeMirror({
     placeholder = '',
     language = 'text',
     variables,
+    lineMarks,
     onBlur,
 }: Options) {
     const hostRef = useRef<HTMLDivElement>(null)
@@ -87,6 +90,7 @@ export function useCodeMirror({
         label: new Compartment(),
         wrap: new Compartment(),
         doubleClick: new Compartment(),
+        lineMarks: new Compartment(),
     }).current
     const { indentSize, indentType, autoClosingBrackets, autoClosingQuotes, wordWrap } =
         usePreferences()
@@ -117,6 +121,7 @@ export function useCodeMirror({
         label: useMemo(() => EditorView.contentAttributes.of({ 'aria-label': label }), [label]),
         wrap: useMemo(() => (wordWrap ? [EditorView.lineWrapping, wrapIndent] : []), [wordWrap]),
         doubleClick: useMemo(() => stringDoubleClick(language), [language]),
+        lineMarks: useMemo(() => (lineMarks ? lineMarkExtension(lineMarks) : []), [lineMarks]),
     }
 
     // The editor is made once; later prop changes reconfigure it below.
@@ -160,6 +165,7 @@ export function useCodeMirror({
                     compartments.label.of(extensions.label),
                     compartments.wrap.of(extensions.wrap),
                     compartments.doubleClick.of(extensions.doubleClick),
+                    compartments.lineMarks.of(extensions.lineMarks),
                     EditorView.updateListener.of((update) => {
                         const fromOutside = update.transactions.every((transaction) =>
                             transaction.annotation(Transaction.remote),
@@ -202,6 +208,7 @@ export function useCodeMirror({
                 compartments.label.reconfigure(extensions.label),
                 compartments.wrap.reconfigure(extensions.wrap),
                 compartments.doubleClick.reconfigure(extensions.doubleClick),
+                compartments.lineMarks.reconfigure(extensions.lineMarks),
             ],
         })
     }, [
@@ -214,6 +221,7 @@ export function useCodeMirror({
         extensions.label,
         extensions.wrap,
         extensions.doubleClick,
+        extensions.lineMarks,
     ])
 
     // A change from elsewhere (a collaborator, Beautify, another style) replaces only what differs.

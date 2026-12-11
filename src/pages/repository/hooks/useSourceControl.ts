@@ -1,10 +1,12 @@
 import { type FormEvent, useEffect, useMemo, useState } from 'react'
 
+import { confirm } from '@/components'
 import { NO_MERGE } from '@/pages/repository/logic/config'
 import { toChangeRows, toCommitRows, toDiff } from '@/pages/repository/logic/mappers'
 import type { ChangeRow, DiffText } from '@/pages/repository/types'
 import {
     commitChanges,
+    discardChanges,
     fetchRepository,
     previewMerge,
     pullRepository,
@@ -67,6 +69,18 @@ export function useSourceControl() {
         setDiff(null)
     }
 
+    async function discard(row: ChangeRow) {
+        const isConfirmed = await confirm({
+            title: 'Discard changes',
+            message: `“${row.label}” goes back to how the repository has it. Something only you have is removed (requests and collections go to the Archive).`,
+            action: 'Discard',
+        })
+
+        if (isConfirmed) {
+            discardChanges(row.keys)
+        }
+    }
+
     async function commit(event: FormEvent) {
         event.preventDefault()
 
@@ -95,6 +109,7 @@ export function useSourceControl() {
 
     return {
         link,
+        isFetching: busy === 'fetch',
         error,
         message,
         preview,
@@ -103,6 +118,7 @@ export function useSourceControl() {
         closeDiff,
         rows,
         toggle,
+        discard: (row: ChangeRow) => void discard(row),
         text,
         setText,
         commit,

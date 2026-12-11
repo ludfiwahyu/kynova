@@ -26,9 +26,15 @@ export const JSON_STYLES: {
 
 type Token =
     | {
-          /** `comment`: a line switched off with `//` (⌘/), up to the end of the line. */
-          kind: 'space' | 'punct' | 'comment'
+          kind: 'space' | 'punct'
           text: string
+      }
+    | {
+          /** From `//` to the end of its line: a whole line switched off (⌘/), or a note after a value. */
+          kind: 'comment'
+          text: string
+          /** Written after something else on the same line. */
+          isTrailing: boolean
       }
     | {
           kind: 'string'
@@ -107,9 +113,10 @@ function tokenize(text: string): Token[] {
 
             tokens.push({
                 kind: 'comment',
-                text: text.slice(i, stop),
+                text: text.slice(i, stop).trimEnd(),
+                isTrailing: text.slice(text.lastIndexOf('\n', i) + 1, i).trim() !== '',
             })
-            i = stop
+            i += text.slice(i, stop).trimEnd().length
         }
     }
 
@@ -157,7 +164,11 @@ function tokenize(text: string): Token[] {
 
             if (VARIABLE.test(text)) {
                 i = VARIABLE.lastIndex
-            } else if (stops.includes(text[i])) {
+            } else if (
+                stops.includes(text[i]) ||
+                // A comment after a value; the `//` of an address has no space before it.
+                (text.startsWith('//', i) && /\s/.test(text[i - 1] ?? ''))
+            ) {
                 break
             } else {
                 i++
@@ -297,6 +308,13 @@ function isTrailingComma(tokens: Token[], index: number): boolean {
     )
 }
 
+/** Whether the next thing after the comments here is a closing bracket. */
+function closesAfter(tokens: Token[], index: number): boolean {
+    const next = tokens.slice(index + 1).find((token) => token.kind !== 'comment')
+
+    return next?.kind === 'punct' && (next.text === '}' || next.text === ']')
+}
+
 function singleQuote(value: string): string {
     const escaped = JSON.stringify(value).slice(1, -1).replace(/\\"/g, '"').replace(/'/g, "\\'")
 
@@ -405,9 +423,17 @@ export function formatJson(
     for (let index = 0; index < tokens.length; index++) {
         const token = tokens[index]
 
-        // A `//` line keeps a line of its own, at the depth where it stands.
+        // A comment stays where it was written: after its line, or on a line of its own.
         if (token.kind === 'comment') {
-            if (out && !/\n[ \t]*$/.test(out)) {
+            if (token.isTrailing) {
+                out = out.replace(/\n[ \t]*$/, '')
+
+                if (trailingComma && closesAfter(tokens, index) && !/[,{[]$/.test(out)) {
+                    out += ','
+                }
+
+                out += ' '
+            } else if (out && !/\n[ \t]*$/.test(out)) {
                 out += newLine()
             }
 
@@ -498,18 +524,27 @@ export function highlightStyled(text: string): JsonToken[] {
 const COMMENT_LINE = /^[ \t]*\/\/.*(?:\r?\n|$)/gm
 
 /**
- * A JSON body as it is sent: `//` lines taken out, and a comma left before a closing bracket
- * dropped. JSON strings cannot hold a line break, so such a line is never inside a string.
- * Text without `//` lines goes out as written.
+ * A JSON body as it is sent: `//` lines and comments after values taken out, and a comma left
+ * before a closing bracket dropped. JSON strings cannot hold a line break, so a line starting
+ * with `//` is never inside a string. Text without comments goes out as written.
  */
 export function toSendableJson(text: string): string {
-    COMMENT_LINE.lastIndex = 0
+    const kept = text.replace(COMMENT_LINE, '')
+    const tokens = tryTokenize(kept)
+    const hasTrailing = tokens?.some((token) => token.kind === 'comment') ?? false
 
-    if (!COMMENT_LINE.test(text)) {
+    if (kept === text && !hasTrailing) {
         return text
     }
 
-    const kept = text.replace(COMMENT_LINE, '')
+    if (!tokens) {
+        return kept
+    }
 
-    return toJson(kept) ?? kept
+    const code = tokens
+        .map((token) => (token.kind === 'comment' ? '' : token.text))
+        .join('')
+        .replace(/[ \t]+$/gm, '')
+
+    return toJson(code) ?? code
 }

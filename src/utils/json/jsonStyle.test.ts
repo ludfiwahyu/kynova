@@ -224,3 +224,19 @@ test('sending leaves text without // lines, and // inside a string, as written',
     assert.equal(toSendableJson(url), url)
     assert.equal(toSendableJson('{"a":1,}'), '{"a":1,}')
 })
+
+test('beautify keeps a comment after a value on its line, and it is not sent', () => {
+    const text = '{"a": "", // first\n"b": 5 // last\n}'
+    const formatted = formatJson(text, 'double')!
+
+    assert.equal(formatted, '{\n  "a" : "", // first\n  "b" : 5 // last\n}')
+    assert.equal(formatJson(formatted, 'double'), formatted)
+    assert.equal(
+        formatJson(text, 'double', '  ', true),
+        '{\n  "a" : "", // first\n  "b" : 5, // last\n}',
+    )
+    assert.deepEqual(JSON.parse(toSendableJson(formatted)), {
+        a: '',
+        b: 5,
+    })
+})

@@ -17,6 +17,7 @@ import './assets/styles/workbench.css'
 import './assets/styles/collaboration.css'
 import './assets/styles/settings.css'
 import './assets/styles/repository.css'
+import './assets/styles/scan.css'
 
 // The OAuth 2.0 authorization window lands here; the window that opened it reads the URL and closes it.
 const isOAuthCallback = location.pathname === CALLBACK_PATH

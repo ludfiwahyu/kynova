@@ -1,4 +1,4 @@
-import { Ellipsis, LayoutDashboard, PanelLeft, Plus, Upload } from 'lucide-react'
+import { Ellipsis, FolderSearch, LayoutDashboard, PanelLeft, Plus, Upload } from 'lucide-react'
 
 import {
     Button,
@@ -21,6 +21,7 @@ import {
     TOOLBAR_ICON_SIZE,
 } from '@/pages/collections/logic/config'
 import { EnvironmentList, newEnvironment } from '@/pages/environments'
+import { ScanDialog } from '@/pages/project'
 
 export function CollectionsView() {
     const view = useCollectionsView()
@@ -49,6 +50,15 @@ export function CollectionsView() {
                     aria-label="Import"
                     disabled={!view.canEdit}
                     onClick={view.chooseFile}
+                />
+
+                <Button
+                    variant="icon"
+                    icon={<FolderSearch size={ACTIONS_ICON_SIZE} />}
+                    title="Scan a project folder and create its requests"
+                    aria-label="Scan a project"
+                    disabled={!view.canEdit}
+                    onClick={view.openScan}
                 />
 
                 <Menu
@@ -128,6 +138,8 @@ export function CollectionsView() {
                                     </Button>
 
                                     <Button onClick={view.chooseFile}>Import</Button>
+
+                                    <Button onClick={view.openScan}>Scan a project</Button>
                                 </div>
                             )
                         }
@@ -194,6 +206,8 @@ export function CollectionsView() {
                     Drop collections or environments to import
                 </div>
             )}
+
+            {view.isScanOpen && <ScanDialog onClose={view.closeScan} />}
         </div>
     )
 }

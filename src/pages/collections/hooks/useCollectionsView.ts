@@ -38,6 +38,7 @@ export function useCollectionsView() {
     const [filter, setFilter] = useState('')
     const [importError, setImportError] = useState<string | null>(null)
     const [isDropping, setDropping] = useState(false)
+    const [isScanOpen, setScanOpen] = useState(false)
 
     useRowGlide(treeRef, [items, expanded, filterFolded])
 
@@ -155,6 +156,14 @@ export function useCollectionsView() {
         })
     }
 
+    function openScan() {
+        setScanOpen(true)
+    }
+
+    function closeScan() {
+        setScanOpen(false)
+    }
+
     function chooseFile() {
         fileInput.current?.click()
     }
@@ -209,6 +218,7 @@ export function useCollectionsView() {
         filter,
         importError,
         isDropping,
+        isScanOpen,
         visible,
         collections,
         isEmpty,
@@ -218,6 +228,8 @@ export function useCollectionsView() {
         changeFilter,
         newCollection,
         chooseFile,
+        openScan,
+        closeScan,
         handleFile,
         dragOver,
         dragLeave,

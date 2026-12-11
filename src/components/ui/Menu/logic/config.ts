@@ -13,7 +13,7 @@ export const TRIGGER_SELECTOR = 'button, [tabindex]'
 
 export const FADE_IN = {
     y: -3,
-    duration: 0.14,
+    duration: 0.2,
 }
 
 export const FADE_OUT = { y: -2 }

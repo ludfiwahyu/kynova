@@ -19,9 +19,13 @@ export interface CodeEditorProps {
     language?: CodeLanguage
     /** Colours `{{variables}}`: known ones in the accent colour, unknown ones in red. */
     variables?: Variables
+    /** A diff's colours, one per line. */
+    lineMarks?: LineMark[]
     /** When focus leaves the editor (not for its own find panel). */
     onBlur?: () => void
 }
+
+export type LineMark = 'same' | 'added' | 'removed'
 
 export type CodeLanguage =
     | 'json'
